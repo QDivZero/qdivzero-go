@@ -117,6 +117,13 @@ type ClientInterface interface {
 	// Corresponds with GET /health (the `GetHealth` operationId).
 	GetHealth(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetHealthServices Microservice health
+	//
+	// Public health snapshot of platform services and their basic infrastructure dependencies. No token, browser session or account lookup is required. Uses existing internal service credentials and parallel standard gRPC Health/List calls with 1.5 second service deadlines and a two second overall deadline. Partial results remain available when a service fails. The ordinary public IP rate limit applies.
+	//
+	// Corresponds with GET /health/services (the `GetHealthServices` operationId).
+	GetHealthServices(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PostRuntimeNotifyCrashWithBody Report a runtime pod crash
 	//
 	// Handles crash notifications from runtime pods. The request must include a valid runtime JWT in the Authorization header (not a user Bearer token).
@@ -303,12 +310,51 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/api-keys (the `GetApiKeys` operationId).
 	GetApiKeys(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PostApiKeysWithBody Create an API key for the selected account
+	//
+	// Issues a new API key for the active account context and returns the plaintext key once.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/api-keys (the `PostApiKeys` operationId).
+	PostApiKeysWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PostApiKeys Create an API key for the selected account
 	//
 	// Issues a new API key for the active account context and returns the plaintext key once.
 	//
+	// Takes a body of the `application/json` content type.
+	//
 	// Corresponds with POST /v1/api-keys (the `PostApiKeys` operationId).
-	PostApiKeys(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	PostApiKeys(ctx context.Context, body PostApiKeysJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteApiKeysKeyID Permanently delete an account API key
+	//
+	// Deletes the key and immediately prevents further authentication.
+	//
+	// Corresponds with DELETE /v1/api-keys/{keyID} (the `DeleteApiKeysKeyID` operationId).
+	DeleteApiKeysKeyID(ctx context.Context, keyID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PatchApiKeysKeyIDWithBody Update an account API key description
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v1/api-keys/{keyID} (the `PatchApiKeysKeyID` operationId).
+	PatchApiKeysKeyIDWithBody(ctx context.Context, keyID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PatchApiKeysKeyID Update an account API key description
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v1/api-keys/{keyID} (the `PatchApiKeysKeyID` operationId).
+	PatchApiKeysKeyID(ctx context.Context, keyID string, body PatchApiKeysKeyIDJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostApiKeysKeyIDReactivate Reactivate a revoked account API key
+	//
+	// Re-enables the existing secret for a revoked key in the active account.
+	//
+	// Corresponds with POST /v1/api-keys/{keyID}/reactivate (the `PostApiKeysKeyIDReactivate` operationId).
+	PostApiKeysKeyIDReactivate(ctx context.Context, keyID string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PostApiKeysKeyIDRevoke Revoke an API key
 	//
@@ -765,91 +811,6 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/auth/verify-email (the `GetAuthVerifyEmail` operationId).
 	GetAuthVerifyEmail(ctx context.Context, params *GetAuthVerifyEmailParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetV1Automations List automations
-	//
-	// List automations belonging to the current account.
-	//
-	// Corresponds with GET /v1/automations (the `GetV1Automations` operationId).
-	GetV1Automations(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PostV1AutomationsWithBody Create automation
-	//
-	// Create an account-scoped automation connecting input, processor, and output resources.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v1/automations (the `PostV1Automations` operationId).
-	PostV1AutomationsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PostV1Automations Create automation
-	//
-	// Create an account-scoped automation connecting input, processor, and output resources.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v1/automations (the `PostV1Automations` operationId).
-	PostV1Automations(ctx context.Context, body PostV1AutomationsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetV1AutomationsTypes List automation types
-	//
-	// List automation processor types supported by the platform.
-	//
-	// Corresponds with GET /v1/automations/types (the `GetV1AutomationsTypes` operationId).
-	GetV1AutomationsTypes(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteV1AutomationsAutomationID Delete automation
-	//
-	// Delete an account-scoped automation.
-	//
-	// Corresponds with DELETE /v1/automations/{automationID} (the `DeleteV1AutomationsAutomationID` operationId).
-	DeleteV1AutomationsAutomationID(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetV1AutomationsAutomationID Get automation
-	//
-	// Get an account-scoped automation by ID.
-	//
-	// Corresponds with GET /v1/automations/{automationID} (the `GetV1AutomationsAutomationID` operationId).
-	GetV1AutomationsAutomationID(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PatchV1AutomationsAutomationIDWithBody Update automation
-	//
-	// Update an account-scoped automation.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v1/automations/{automationID} (the `PatchV1AutomationsAutomationID` operationId).
-	PatchV1AutomationsAutomationIDWithBody(ctx context.Context, automationID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PatchV1AutomationsAutomationID Update automation
-	//
-	// Update an account-scoped automation.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v1/automations/{automationID} (the `PatchV1AutomationsAutomationID` operationId).
-	PatchV1AutomationsAutomationID(ctx context.Context, automationID string, body PatchV1AutomationsAutomationIDJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PostV1AutomationsAutomationIDPause Pause automation
-	//
-	// Pause an active automation.
-	//
-	// Corresponds with POST /v1/automations/{automationID}/pause (the `PostV1AutomationsAutomationIDPause` operationId).
-	PostV1AutomationsAutomationIDPause(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PostV1AutomationsAutomationIDResume Resume automation
-	//
-	// Resume a paused automation.
-	//
-	// Corresponds with POST /v1/automations/{automationID}/resume (the `PostV1AutomationsAutomationIDResume` operationId).
-	PostV1AutomationsAutomationIDResume(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PostV1AutomationsAutomationIDValidate Validate automation
-	//
-	// Validate an automation's connector and processor configuration.
-	//
-	// Corresponds with POST /v1/automations/{automationID}/validate (the `PostV1AutomationsAutomationIDValidate` operationId).
-	PostV1AutomationsAutomationIDValidate(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// GetBillingBalance Get the current account balance
 	//
 	// Returns the billing balance of the authenticated account.
@@ -959,143 +920,71 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/biomolecular/jobs/{job_id}/cancel (the `CancelV1BiomolecularJob` operationId).
 	CancelV1BiomolecularJob(ctx context.Context, jobId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListCellGemmaAssayGenes List the gene symbols for a CellGemma assay
+	//
+	// Corresponds with GET /v1/cellgemma/assays/{assay}/genes (the `ListCellGemmaAssayGenes` operationId).
+	ListCellGemmaAssayGenes(ctx context.Context, assay string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PredictCellGemmaAssayWithBody Predict a CellGemma response with a published assay decoder
+	//
+	// Uses a public control ID or a submitted normalized expression profile and the selected assay's chemical, genetic, cytokine or clinical perturbations. Chemical prompts use a fixed 0.5 µM reference condition. Optional outputs include the full profile and expression for up to 20 target genes.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/cellgemma/predictions (the `PredictCellGemmaAssay` operationId).
+	PredictCellGemmaAssayWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PredictCellGemmaAssay Predict a CellGemma response with a published assay decoder
+	//
+	// Uses a public control ID or a submitted normalized expression profile and the selected assay's chemical, genetic, cytokine or clinical perturbations. Chemical prompts use a fixed 0.5 µM reference condition. Optional outputs include the full profile and expression for up to 20 target genes.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/cellgemma/predictions (the `PredictCellGemmaAssay` operationId).
+	PredictCellGemmaAssay(ctx context.Context, body PredictCellGemmaAssayJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListCellGemmaPresets List the published CellGemma playground examples
+	//
+	// Includes the CellGemma deployments available to the authenticated account, supported assay decoders and public controls, and published examples.
+	//
+	// Corresponds with GET /v1/cellgemma/presets (the `ListCellGemmaPresets` operationId).
+	ListCellGemmaPresets(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PredictCellGemmaPresetWithBody Predict the response to a CellGemma perturbation
+	//
+	// Runs a published A549 chemical example, a custom A549 substance, or a published K562 genetic example on the selected CellGemma vLLM deployment. Custom substances use the reserved preset "custom" with name and smiles. The concentration defaults to 0.5 µM. Each prediction returns up to 24 featured genes. Set include_profile to true for the full expression profile. Supply up to 20 target_genes for expression at specific genes.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/cellgemma/presets/{preset}/predictions (the `PredictCellGemmaPreset` operationId).
+	PredictCellGemmaPresetWithBody(ctx context.Context, preset string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PredictCellGemmaPreset Predict the response to a CellGemma perturbation
+	//
+	// Runs a published A549 chemical example, a custom A549 substance, or a published K562 genetic example on the selected CellGemma vLLM deployment. Custom substances use the reserved preset "custom" with name and smiles. The concentration defaults to 0.5 µM. Each prediction returns up to 24 featured genes. Set include_profile to true for the full expression profile. Supply up to 20 target_genes for expression at specific genes.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/cellgemma/presets/{preset}/predictions (the `PredictCellGemmaPreset` operationId).
+	PredictCellGemmaPreset(ctx context.Context, preset string, body PredictCellGemmaPresetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PostV1ChatCompletionsWithBody OpenAI-compatible chat completions
 	//
-	// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true.
+	// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /v1/chat/completions (the `PostV1ChatCompletions` operationId).
-	PostV1ChatCompletionsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	PostV1ChatCompletionsWithBody(ctx context.Context, params *PostV1ChatCompletionsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PostV1ChatCompletions OpenAI-compatible chat completions
 	//
-	// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true.
+	// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /v1/chat/completions (the `PostV1ChatCompletions` operationId).
-	PostV1ChatCompletions(ctx context.Context, body PostV1ChatCompletionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetV1Connectors List connectors
-	//
-	// List connectors belonging to the current account.
-	//
-	// Corresponds with GET /v1/connectors (the `GetV1Connectors` operationId).
-	GetV1Connectors(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PostV1ConnectorsWithBody Create connector
-	//
-	// Create an account-scoped connector.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v1/connectors (the `PostV1Connectors` operationId).
-	PostV1ConnectorsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PostV1Connectors Create connector
-	//
-	// Create an account-scoped connector.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v1/connectors (the `PostV1Connectors` operationId).
-	PostV1Connectors(ctx context.Context, body PostV1ConnectorsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetV1ConnectorsTypes List connector types
-	//
-	// List connector types supported by the platform.
-	//
-	// Corresponds with GET /v1/connectors/types (the `GetV1ConnectorsTypes` operationId).
-	GetV1ConnectorsTypes(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteV1ConnectorsConnectorID Delete connector
-	//
-	// Delete an account-scoped connector.
-	//
-	// Corresponds with DELETE /v1/connectors/{connectorID} (the `DeleteV1ConnectorsConnectorID` operationId).
-	DeleteV1ConnectorsConnectorID(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetV1ConnectorsConnectorID Get connector
-	//
-	// Get an account-scoped connector by ID.
-	//
-	// Corresponds with GET /v1/connectors/{connectorID} (the `GetV1ConnectorsConnectorID` operationId).
-	GetV1ConnectorsConnectorID(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PatchV1ConnectorsConnectorIDWithBody Update connector
-	//
-	// Update an account-scoped connector configuration.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v1/connectors/{connectorID} (the `PatchV1ConnectorsConnectorID` operationId).
-	PatchV1ConnectorsConnectorIDWithBody(ctx context.Context, connectorID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PatchV1ConnectorsConnectorID Update connector
-	//
-	// Update an account-scoped connector configuration.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v1/connectors/{connectorID} (the `PatchV1ConnectorsConnectorID` operationId).
-	PatchV1ConnectorsConnectorID(ctx context.Context, connectorID string, body PatchV1ConnectorsConnectorIDJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetV1ConnectorsConnectorIDAccessRequests List connector access requests
-	//
-	// List access requests for a connector.
-	//
-	// Corresponds with GET /v1/connectors/{connectorID}/access-requests (the `GetV1ConnectorsConnectorIDAccessRequests` operationId).
-	GetV1ConnectorsConnectorIDAccessRequests(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PostV1ConnectorsConnectorIDAccessRequestsRequestIDApprove Approve connector access request
-	//
-	// Approve a pending connector access request.
-	//
-	// Corresponds with POST /v1/connectors/{connectorID}/access-requests/{requestID}/approve (the `PostV1ConnectorsConnectorIDAccessRequestsRequestIDApprove` operationId).
-	PostV1ConnectorsConnectorIDAccessRequestsRequestIDApprove(ctx context.Context, connectorID string, requestID string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PostV1ConnectorsConnectorIDAccessRequestsRequestIDReject Reject connector access request
-	//
-	// Reject a pending connector access request.
-	//
-	// Corresponds with POST /v1/connectors/{connectorID}/access-requests/{requestID}/reject (the `PostV1ConnectorsConnectorIDAccessRequestsRequestIDReject` operationId).
-	PostV1ConnectorsConnectorIDAccessRequestsRequestIDReject(ctx context.Context, connectorID string, requestID string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PostV1ConnectorsConnectorIDPause Pause connector
-	//
-	// Pause a connector without deleting its configuration.
-	//
-	// Corresponds with POST /v1/connectors/{connectorID}/pause (the `PostV1ConnectorsConnectorIDPause` operationId).
-	PostV1ConnectorsConnectorIDPause(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetV1ConnectorsConnectorIDPrincipals List connector principals
-	//
-	// List active principals associated with a connector.
-	//
-	// Corresponds with GET /v1/connectors/{connectorID}/principals (the `GetV1ConnectorsConnectorIDPrincipals` operationId).
-	GetV1ConnectorsConnectorIDPrincipals(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PostV1ConnectorsConnectorIDResume Resume connector
-	//
-	// Resume a paused connector.
-	//
-	// Corresponds with POST /v1/connectors/{connectorID}/resume (the `PostV1ConnectorsConnectorIDResume` operationId).
-	PostV1ConnectorsConnectorIDResume(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PostV1ConnectorsConnectorIDRotateWebhook Rotate connector webhook
-	//
-	// Rotate the webhook credentials for a connector.
-	//
-	// Corresponds with POST /v1/connectors/{connectorID}/rotate-webhook (the `PostV1ConnectorsConnectorIDRotateWebhook` operationId).
-	PostV1ConnectorsConnectorIDRotateWebhook(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PostV1ConnectorsConnectorIDVerify Verify connector
-	//
-	// Verify that a connector can reach its provider.
-	//
-	// Corresponds with POST /v1/connectors/{connectorID}/verify (the `PostV1ConnectorsConnectorIDVerify` operationId).
-	PostV1ConnectorsConnectorIDVerify(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	PostV1ChatCompletions(ctx context.Context, params *PostV1ChatCompletionsParams, body PostV1ChatCompletionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PostV1EmbeddingsWithBody OpenAI-compatible embeddings
 	//
@@ -1267,14 +1156,14 @@ type ClientInterface interface {
 
 	// GetVectorDatabases List vector databases
 	//
-	// Returns the vector databases owned by the authenticated account.
+	// Returns the vector databases owned by the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Corresponds with GET /v1/flexible-vector-databases (the `GetVectorDatabases` operationId).
 	GetVectorDatabases(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PostVectorDatabasesWithBody Create a vector database
 	//
-	// Creates a new vector database for the authenticated account.
+	// Creates a new vector database for the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -1283,7 +1172,7 @@ type ClientInterface interface {
 
 	// PostVectorDatabases Create a vector database
 	//
-	// Creates a new vector database for the authenticated account.
+	// Creates a new vector database for the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -1292,21 +1181,21 @@ type ClientInterface interface {
 
 	// DeleteVectorDatabase Delete a vector database
 	//
-	// Removes a vector database owned by the authenticated account.
+	// Removes a vector database owned by the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Corresponds with DELETE /v1/flexible-vector-databases/{databaseID} (the `DeleteVectorDatabase` operationId).
 	DeleteVectorDatabase(ctx context.Context, databaseID string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetVectorDatabase Get a vector database
 	//
-	// Returns a single vector database owned by the authenticated account.
+	// Returns a single vector database owned by the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Corresponds with GET /v1/flexible-vector-databases/{databaseID} (the `GetVectorDatabase` operationId).
 	GetVectorDatabase(ctx context.Context, databaseID string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PatchVectorDatabaseWithBody Update a vector database
 	//
-	// Updates the slug, name, description, or compatible embedding model of an existing vector database. Changing models requires identical vectors for the text test.
+	// Updates the slug, name, description, or compatible embedding model of an existing vector database. Changing models requires identical vectors for the text test. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -1315,7 +1204,7 @@ type ClientInterface interface {
 
 	// PatchVectorDatabase Update a vector database
 	//
-	// Updates the slug, name, description, or compatible embedding model of an existing vector database. Changing models requires identical vectors for the text test.
+	// Updates the slug, name, description, or compatible embedding model of an existing vector database. Changing models requires identical vectors for the text test. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -1324,14 +1213,47 @@ type ClientInterface interface {
 
 	// GetVectorDatabaseDocuments List documents in a vector database
 	//
-	// Returns documents stored in a vector database with optional pagination.
+	// Returns documents stored in a vector database with optional pagination. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Corresponds with GET /v1/flexible-vector-databases/{databaseID}/documents (the `GetVectorDatabaseDocuments` operationId).
 	GetVectorDatabaseDocuments(ctx context.Context, databaseID string, params *GetVectorDatabaseDocumentsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID Delete an indexed document
+	//
+	// Corresponds with DELETE /v1/flexible-vector-databases/{databaseID}/documents/{documentID} (the `DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID` operationId).
+	DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID(ctx context.Context, databaseID string, documentID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID Read an indexed document
+	//
+	// Corresponds with GET /v1/flexible-vector-databases/{databaseID}/documents/{documentID} (the `GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID` operationId).
+	GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID(ctx context.Context, databaseID string, documentID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithBody Create or replace an indexed document
+	//
+	// Replaces the complete document and recomputes its embedding. The path ID identifies the document.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v1/flexible-vector-databases/{databaseID}/documents/{documentID} (the `PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID` operationId).
+	PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithBody(ctx context.Context, databaseID string, documentID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID Create or replace an indexed document
+	//
+	// Replaces the complete document and recomputes its embedding. The path ID identifies the document.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v1/flexible-vector-databases/{databaseID}/documents/{documentID} (the `PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID` operationId).
+	PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID(ctx context.Context, databaseID string, documentID string, body PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunks Delete every chunk of a document
+	//
+	// Corresponds with DELETE /v1/flexible-vector-databases/{databaseID}/documents/{documentID}/chunks (the `DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunks` operationId).
+	DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunks(ctx context.Context, databaseID string, documentID string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PostVectorDatabaseIndexDirectWithBody Index documents directly
 	//
-	// Indexes documents into a vector database synchronously.
+	// Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -1340,7 +1262,7 @@ type ClientInterface interface {
 
 	// PostVectorDatabaseIndexDirect Index documents directly
 	//
-	// Indexes documents into a vector database synchronously.
+	// Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -1349,7 +1271,7 @@ type ClientInterface interface {
 
 	// PostVectorDatabaseIndexJobsWithBody Enqueue an index job
 	//
-	// Enqueues documents for asynchronous indexing into a vector database.
+	// Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -1358,7 +1280,7 @@ type ClientInterface interface {
 
 	// PostVectorDatabaseIndexJobs Enqueue an index job
 	//
-	// Enqueues documents for asynchronous indexing into a vector database.
+	// Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -1367,14 +1289,14 @@ type ClientInterface interface {
 
 	// GetVectorDatabaseIndexJob Get an index job
 	//
-	// Returns the status of an asynchronous index job.
+	// Returns the status of an asynchronous index job. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Corresponds with GET /v1/flexible-vector-databases/{databaseID}/index-jobs/{jobID} (the `GetVectorDatabaseIndexJob` operationId).
 	GetVectorDatabaseIndexJob(ctx context.Context, databaseID string, jobID string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PostVectorDatabaseRecommendWithBody Recommend documents
 	//
-	// Returns recommended documents for a recommend token.
+	// Returns recommended documents for a recommend token. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -1383,7 +1305,7 @@ type ClientInterface interface {
 
 	// PostVectorDatabaseRecommend Recommend documents
 	//
-	// Returns recommended documents for a recommend token.
+	// Returns recommended documents for a recommend token. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -1392,7 +1314,7 @@ type ClientInterface interface {
 
 	// PostVectorDatabaseSearchWithBody Search a vector database
 	//
-	// Searches a vector database by query text and/or image URL.
+	// Searches a vector database by query text and/or image URL. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -1401,7 +1323,7 @@ type ClientInterface interface {
 
 	// PostVectorDatabaseSearch Search a vector database
 	//
-	// Searches a vector database by query text and/or image URL.
+	// Searches a vector database by query text and/or image URL. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -1410,7 +1332,7 @@ type ClientInterface interface {
 
 	// PostVectorDatabaseViewElementWithBody View an element
 	//
-	// Records a view for a document and returns a recommend token.
+	// Records a view for a document and returns a recommend token. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -1419,7 +1341,7 @@ type ClientInterface interface {
 
 	// PostVectorDatabaseViewElement View an element
 	//
-	// Records a view for a document and returns a recommend token.
+	// Records a view for a document and returns a recommend token. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -1708,6 +1630,24 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/models/fixed (the `GetModelsFixed` operationId).
 	GetModelsFixed(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PostV1MotionGenerationWithBody Generate skeletal motion with NVIDIA Kimodo
+	//
+	// Account-owned serving name or instance UUID. Provide a text prompt, Kimodo kinematic constraints, or both. Generates one SOMA-77 animation as BVH at 30 fps. Duration is 30 to 300 frames and defaults to 120. JSON requests are limited to 2 MiB.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/motions/generations (the `PostV1MotionGeneration` operationId).
+	PostV1MotionGenerationWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostV1MotionGeneration Generate skeletal motion with NVIDIA Kimodo
+	//
+	// Account-owned serving name or instance UUID. Provide a text prompt, Kimodo kinematic constraints, or both. Generates one SOMA-77 animation as BVH at 30 fps. Duration is 30 to 300 frames and defaults to 120. JSON requests are limited to 2 MiB.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/motions/generations (the `PostV1MotionGeneration` operationId).
+	PostV1MotionGeneration(ctx context.Context, body PostV1MotionGenerationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetNotifications List notifications
 	//
 	// Returns notifications for the authenticated account, newest first.
@@ -1781,7 +1721,7 @@ type ClientInterface interface {
 
 	// GetV1PublicEndpoints List public serving endpoints
 	//
-	// Returns all publicly available model-serving endpoints and their token or audio-duration prices. No authentication required.
+	// Returns public model-serving endpoints, their prices and regions. Region is null if unspecified. No authentication required.
 	//
 	// Corresponds with GET /v1/public/endpoints (the `GetV1PublicEndpoints` operationId).
 	GetV1PublicEndpoints(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -1881,39 +1821,39 @@ type ClientInterface interface {
 
 	// PostV1ResponsesWithBody OpenAI-compatible Responses API
 	//
-	// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true.
+	// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /v1/responses (the `PostV1Responses` operationId).
-	PostV1ResponsesWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	PostV1ResponsesWithBody(ctx context.Context, params *PostV1ResponsesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PostV1Responses OpenAI-compatible Responses API
 	//
-	// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true.
+	// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /v1/responses (the `PostV1Responses` operationId).
-	PostV1Responses(ctx context.Context, body PostV1ResponsesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	PostV1Responses(ctx context.Context, params *PostV1ResponsesParams, body PostV1ResponsesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PostV1ResponsesCompactWithBody Compact a Responses conversation
 	//
-	// Compresses a conversation history into a compact representation for context management. Accepts Bearer access tokens or API keys.
+	// Compresses a conversation history into a compact representation for context management. Accepts Bearer access tokens or API keys. User message content can include input_file parts with filename and base64 file_data.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /v1/responses/compact (the `PostV1ResponsesCompact` operationId).
-	PostV1ResponsesCompactWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	PostV1ResponsesCompactWithBody(ctx context.Context, params *PostV1ResponsesCompactParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PostV1ResponsesCompact Compact a Responses conversation
 	//
-	// Compresses a conversation history into a compact representation for context management. Accepts Bearer access tokens or API keys.
+	// Compresses a conversation history into a compact representation for context management. Accepts Bearer access tokens or API keys. User message content can include input_file parts with filename and base64 file_data.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /v1/responses/compact (the `PostV1ResponsesCompact` operationId).
-	PostV1ResponsesCompact(ctx context.Context, body PostV1ResponsesCompactJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	PostV1ResponsesCompact(ctx context.Context, params *PostV1ResponsesCompactParams, body PostV1ResponsesCompactJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteV1ResponsesSessions Delete all saved Responses conversations
 	//
@@ -2443,6 +2383,23 @@ func (c *Client) GetHealth(ctx context.Context, reqEditors ...RequestEditorFn) (
 	return c.Client.Do(req)
 }
 
+// GetHealthServices Microservice health
+//
+// Public health snapshot of platform services and their basic infrastructure dependencies. No token, browser session or account lookup is required. Uses existing internal service credentials and parallel standard gRPC Health/List calls with 1.5 second service deadlines and a two second overall deadline. Partial results remain available when a service fails. The ordinary public IP rate limit applies.
+//
+// Corresponds with GET /health/services (the `GetHealthServices` operationId).
+func (c *Client) GetHealthServices(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetHealthServicesRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PostRuntimeNotifyCrashWithBody Report a runtime pod crash
 //
 // Handles crash notifications from runtime pods. The request must include a valid runtime JWT in the Authorization header (not a user Bearer token).
@@ -2849,13 +2806,102 @@ func (c *Client) GetApiKeys(ctx context.Context, reqEditors ...RequestEditorFn) 
 	return c.Client.Do(req)
 }
 
+// PostApiKeysWithBody Create an API key for the selected account
+//
+// Issues a new API key for the active account context and returns the plaintext key once.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/api-keys (the `PostApiKeys` operationId).
+func (c *Client) PostApiKeysWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostApiKeysRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PostApiKeys Create an API key for the selected account
 //
 // Issues a new API key for the active account context and returns the plaintext key once.
 //
+// Takes a body of the `application/json` content type.
+//
 // Corresponds with POST /v1/api-keys (the `PostApiKeys` operationId).
-func (c *Client) PostApiKeys(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostApiKeysRequest(c.Server)
+func (c *Client) PostApiKeys(ctx context.Context, body PostApiKeysJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostApiKeysRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteApiKeysKeyID Permanently delete an account API key
+//
+// Deletes the key and immediately prevents further authentication.
+//
+// Corresponds with DELETE /v1/api-keys/{keyID} (the `DeleteApiKeysKeyID` operationId).
+func (c *Client) DeleteApiKeysKeyID(ctx context.Context, keyID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteApiKeysKeyIDRequest(c.Server, keyID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PatchApiKeysKeyIDWithBody Update an account API key description
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /v1/api-keys/{keyID} (the `PatchApiKeysKeyID` operationId).
+func (c *Client) PatchApiKeysKeyIDWithBody(ctx context.Context, keyID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchApiKeysKeyIDRequestWithBody(c.Server, keyID, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PatchApiKeysKeyID Update an account API key description
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /v1/api-keys/{keyID} (the `PatchApiKeysKeyID` operationId).
+func (c *Client) PatchApiKeysKeyID(ctx context.Context, keyID string, body PatchApiKeysKeyIDJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchApiKeysKeyIDRequest(c.Server, keyID, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostApiKeysKeyIDReactivate Reactivate a revoked account API key
+//
+// Re-enables the existing secret for a revoked key in the active account.
+//
+// Corresponds with POST /v1/api-keys/{keyID}/reactivate (the `PostApiKeysKeyIDReactivate` operationId).
+func (c *Client) PostApiKeysKeyIDReactivate(ctx context.Context, keyID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostApiKeysKeyIDReactivateRequest(c.Server, keyID)
 	if err != nil {
 		return nil, err
 	}
@@ -3871,201 +3917,6 @@ func (c *Client) GetAuthVerifyEmail(ctx context.Context, params *GetAuthVerifyEm
 	return c.Client.Do(req)
 }
 
-// GetV1Automations List automations
-//
-// List automations belonging to the current account.
-//
-// Corresponds with GET /v1/automations (the `GetV1Automations` operationId).
-func (c *Client) GetV1Automations(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetV1AutomationsRequest(c.Server)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PostV1AutomationsWithBody Create automation
-//
-// Create an account-scoped automation connecting input, processor, and output resources.
-//
-// Takes any type of body and a specified content type.
-//
-// Corresponds with POST /v1/automations (the `PostV1Automations` operationId).
-func (c *Client) PostV1AutomationsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1AutomationsRequestWithBody(c.Server, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PostV1Automations Create automation
-//
-// Create an account-scoped automation connecting input, processor, and output resources.
-//
-// Takes a body of the `application/json` content type.
-//
-// Corresponds with POST /v1/automations (the `PostV1Automations` operationId).
-func (c *Client) PostV1Automations(ctx context.Context, body PostV1AutomationsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1AutomationsRequest(c.Server, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetV1AutomationsTypes List automation types
-//
-// List automation processor types supported by the platform.
-//
-// Corresponds with GET /v1/automations/types (the `GetV1AutomationsTypes` operationId).
-func (c *Client) GetV1AutomationsTypes(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetV1AutomationsTypesRequest(c.Server)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// DeleteV1AutomationsAutomationID Delete automation
-//
-// Delete an account-scoped automation.
-//
-// Corresponds with DELETE /v1/automations/{automationID} (the `DeleteV1AutomationsAutomationID` operationId).
-func (c *Client) DeleteV1AutomationsAutomationID(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteV1AutomationsAutomationIDRequest(c.Server, automationID)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetV1AutomationsAutomationID Get automation
-//
-// Get an account-scoped automation by ID.
-//
-// Corresponds with GET /v1/automations/{automationID} (the `GetV1AutomationsAutomationID` operationId).
-func (c *Client) GetV1AutomationsAutomationID(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetV1AutomationsAutomationIDRequest(c.Server, automationID)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PatchV1AutomationsAutomationIDWithBody Update automation
-//
-// Update an account-scoped automation.
-//
-// Takes any type of body and a specified content type.
-//
-// Corresponds with PATCH /v1/automations/{automationID} (the `PatchV1AutomationsAutomationID` operationId).
-func (c *Client) PatchV1AutomationsAutomationIDWithBody(ctx context.Context, automationID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPatchV1AutomationsAutomationIDRequestWithBody(c.Server, automationID, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PatchV1AutomationsAutomationID Update automation
-//
-// Update an account-scoped automation.
-//
-// Takes a body of the `application/json` content type.
-//
-// Corresponds with PATCH /v1/automations/{automationID} (the `PatchV1AutomationsAutomationID` operationId).
-func (c *Client) PatchV1AutomationsAutomationID(ctx context.Context, automationID string, body PatchV1AutomationsAutomationIDJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPatchV1AutomationsAutomationIDRequest(c.Server, automationID, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PostV1AutomationsAutomationIDPause Pause automation
-//
-// Pause an active automation.
-//
-// Corresponds with POST /v1/automations/{automationID}/pause (the `PostV1AutomationsAutomationIDPause` operationId).
-func (c *Client) PostV1AutomationsAutomationIDPause(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1AutomationsAutomationIDPauseRequest(c.Server, automationID)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PostV1AutomationsAutomationIDResume Resume automation
-//
-// Resume a paused automation.
-//
-// Corresponds with POST /v1/automations/{automationID}/resume (the `PostV1AutomationsAutomationIDResume` operationId).
-func (c *Client) PostV1AutomationsAutomationIDResume(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1AutomationsAutomationIDResumeRequest(c.Server, automationID)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PostV1AutomationsAutomationIDValidate Validate automation
-//
-// Validate an automation's connector and processor configuration.
-//
-// Corresponds with POST /v1/automations/{automationID}/validate (the `PostV1AutomationsAutomationIDValidate` operationId).
-func (c *Client) PostV1AutomationsAutomationIDValidate(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1AutomationsAutomationIDValidateRequest(c.Server, automationID)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 // GetBillingBalance Get the current account balance
 //
 // Returns the billing balance of the authenticated account.
@@ -4325,15 +4176,123 @@ func (c *Client) CancelV1BiomolecularJob(ctx context.Context, jobId string, reqE
 	return c.Client.Do(req)
 }
 
+// ListCellGemmaAssayGenes List the gene symbols for a CellGemma assay
+//
+// Corresponds with GET /v1/cellgemma/assays/{assay}/genes (the `ListCellGemmaAssayGenes` operationId).
+func (c *Client) ListCellGemmaAssayGenes(ctx context.Context, assay string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListCellGemmaAssayGenesRequest(c.Server, assay)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PredictCellGemmaAssayWithBody Predict a CellGemma response with a published assay decoder
+//
+// Uses a public control ID or a submitted normalized expression profile and the selected assay's chemical, genetic, cytokine or clinical perturbations. Chemical prompts use a fixed 0.5 µM reference condition. Optional outputs include the full profile and expression for up to 20 target genes.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/cellgemma/predictions (the `PredictCellGemmaAssay` operationId).
+func (c *Client) PredictCellGemmaAssayWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPredictCellGemmaAssayRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PredictCellGemmaAssay Predict a CellGemma response with a published assay decoder
+//
+// Uses a public control ID or a submitted normalized expression profile and the selected assay's chemical, genetic, cytokine or clinical perturbations. Chemical prompts use a fixed 0.5 µM reference condition. Optional outputs include the full profile and expression for up to 20 target genes.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/cellgemma/predictions (the `PredictCellGemmaAssay` operationId).
+func (c *Client) PredictCellGemmaAssay(ctx context.Context, body PredictCellGemmaAssayJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPredictCellGemmaAssayRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListCellGemmaPresets List the published CellGemma playground examples
+//
+// Includes the CellGemma deployments available to the authenticated account, supported assay decoders and public controls, and published examples.
+//
+// Corresponds with GET /v1/cellgemma/presets (the `ListCellGemmaPresets` operationId).
+func (c *Client) ListCellGemmaPresets(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListCellGemmaPresetsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PredictCellGemmaPresetWithBody Predict the response to a CellGemma perturbation
+//
+// Runs a published A549 chemical example, a custom A549 substance, or a published K562 genetic example on the selected CellGemma vLLM deployment. Custom substances use the reserved preset "custom" with name and smiles. The concentration defaults to 0.5 µM. Each prediction returns up to 24 featured genes. Set include_profile to true for the full expression profile. Supply up to 20 target_genes for expression at specific genes.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/cellgemma/presets/{preset}/predictions (the `PredictCellGemmaPreset` operationId).
+func (c *Client) PredictCellGemmaPresetWithBody(ctx context.Context, preset string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPredictCellGemmaPresetRequestWithBody(c.Server, preset, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PredictCellGemmaPreset Predict the response to a CellGemma perturbation
+//
+// Runs a published A549 chemical example, a custom A549 substance, or a published K562 genetic example on the selected CellGemma vLLM deployment. Custom substances use the reserved preset "custom" with name and smiles. The concentration defaults to 0.5 µM. Each prediction returns up to 24 featured genes. Set include_profile to true for the full expression profile. Supply up to 20 target_genes for expression at specific genes.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/cellgemma/presets/{preset}/predictions (the `PredictCellGemmaPreset` operationId).
+func (c *Client) PredictCellGemmaPreset(ctx context.Context, preset string, body PredictCellGemmaPresetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPredictCellGemmaPresetRequest(c.Server, preset, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PostV1ChatCompletionsWithBody OpenAI-compatible chat completions
 //
-// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true.
+// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
 //
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /v1/chat/completions (the `PostV1ChatCompletions` operationId).
-func (c *Client) PostV1ChatCompletionsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1ChatCompletionsRequestWithBody(c.Server, contentType, body)
+func (c *Client) PostV1ChatCompletionsWithBody(ctx context.Context, params *PostV1ChatCompletionsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostV1ChatCompletionsRequestWithBody(c.Server, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4346,293 +4305,13 @@ func (c *Client) PostV1ChatCompletionsWithBody(ctx context.Context, contentType 
 
 // PostV1ChatCompletions OpenAI-compatible chat completions
 //
-// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true.
+// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
 //
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /v1/chat/completions (the `PostV1ChatCompletions` operationId).
-func (c *Client) PostV1ChatCompletions(ctx context.Context, body PostV1ChatCompletionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1ChatCompletionsRequest(c.Server, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetV1Connectors List connectors
-//
-// List connectors belonging to the current account.
-//
-// Corresponds with GET /v1/connectors (the `GetV1Connectors` operationId).
-func (c *Client) GetV1Connectors(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetV1ConnectorsRequest(c.Server)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PostV1ConnectorsWithBody Create connector
-//
-// Create an account-scoped connector.
-//
-// Takes any type of body and a specified content type.
-//
-// Corresponds with POST /v1/connectors (the `PostV1Connectors` operationId).
-func (c *Client) PostV1ConnectorsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1ConnectorsRequestWithBody(c.Server, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PostV1Connectors Create connector
-//
-// Create an account-scoped connector.
-//
-// Takes a body of the `application/json` content type.
-//
-// Corresponds with POST /v1/connectors (the `PostV1Connectors` operationId).
-func (c *Client) PostV1Connectors(ctx context.Context, body PostV1ConnectorsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1ConnectorsRequest(c.Server, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetV1ConnectorsTypes List connector types
-//
-// List connector types supported by the platform.
-//
-// Corresponds with GET /v1/connectors/types (the `GetV1ConnectorsTypes` operationId).
-func (c *Client) GetV1ConnectorsTypes(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetV1ConnectorsTypesRequest(c.Server)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// DeleteV1ConnectorsConnectorID Delete connector
-//
-// Delete an account-scoped connector.
-//
-// Corresponds with DELETE /v1/connectors/{connectorID} (the `DeleteV1ConnectorsConnectorID` operationId).
-func (c *Client) DeleteV1ConnectorsConnectorID(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteV1ConnectorsConnectorIDRequest(c.Server, connectorID)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetV1ConnectorsConnectorID Get connector
-//
-// Get an account-scoped connector by ID.
-//
-// Corresponds with GET /v1/connectors/{connectorID} (the `GetV1ConnectorsConnectorID` operationId).
-func (c *Client) GetV1ConnectorsConnectorID(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetV1ConnectorsConnectorIDRequest(c.Server, connectorID)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PatchV1ConnectorsConnectorIDWithBody Update connector
-//
-// Update an account-scoped connector configuration.
-//
-// Takes any type of body and a specified content type.
-//
-// Corresponds with PATCH /v1/connectors/{connectorID} (the `PatchV1ConnectorsConnectorID` operationId).
-func (c *Client) PatchV1ConnectorsConnectorIDWithBody(ctx context.Context, connectorID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPatchV1ConnectorsConnectorIDRequestWithBody(c.Server, connectorID, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PatchV1ConnectorsConnectorID Update connector
-//
-// Update an account-scoped connector configuration.
-//
-// Takes a body of the `application/json` content type.
-//
-// Corresponds with PATCH /v1/connectors/{connectorID} (the `PatchV1ConnectorsConnectorID` operationId).
-func (c *Client) PatchV1ConnectorsConnectorID(ctx context.Context, connectorID string, body PatchV1ConnectorsConnectorIDJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPatchV1ConnectorsConnectorIDRequest(c.Server, connectorID, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetV1ConnectorsConnectorIDAccessRequests List connector access requests
-//
-// List access requests for a connector.
-//
-// Corresponds with GET /v1/connectors/{connectorID}/access-requests (the `GetV1ConnectorsConnectorIDAccessRequests` operationId).
-func (c *Client) GetV1ConnectorsConnectorIDAccessRequests(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetV1ConnectorsConnectorIDAccessRequestsRequest(c.Server, connectorID)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PostV1ConnectorsConnectorIDAccessRequestsRequestIDApprove Approve connector access request
-//
-// Approve a pending connector access request.
-//
-// Corresponds with POST /v1/connectors/{connectorID}/access-requests/{requestID}/approve (the `PostV1ConnectorsConnectorIDAccessRequestsRequestIDApprove` operationId).
-func (c *Client) PostV1ConnectorsConnectorIDAccessRequestsRequestIDApprove(ctx context.Context, connectorID string, requestID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveRequest(c.Server, connectorID, requestID)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PostV1ConnectorsConnectorIDAccessRequestsRequestIDReject Reject connector access request
-//
-// Reject a pending connector access request.
-//
-// Corresponds with POST /v1/connectors/{connectorID}/access-requests/{requestID}/reject (the `PostV1ConnectorsConnectorIDAccessRequestsRequestIDReject` operationId).
-func (c *Client) PostV1ConnectorsConnectorIDAccessRequestsRequestIDReject(ctx context.Context, connectorID string, requestID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectRequest(c.Server, connectorID, requestID)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PostV1ConnectorsConnectorIDPause Pause connector
-//
-// Pause a connector without deleting its configuration.
-//
-// Corresponds with POST /v1/connectors/{connectorID}/pause (the `PostV1ConnectorsConnectorIDPause` operationId).
-func (c *Client) PostV1ConnectorsConnectorIDPause(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1ConnectorsConnectorIDPauseRequest(c.Server, connectorID)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetV1ConnectorsConnectorIDPrincipals List connector principals
-//
-// List active principals associated with a connector.
-//
-// Corresponds with GET /v1/connectors/{connectorID}/principals (the `GetV1ConnectorsConnectorIDPrincipals` operationId).
-func (c *Client) GetV1ConnectorsConnectorIDPrincipals(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetV1ConnectorsConnectorIDPrincipalsRequest(c.Server, connectorID)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PostV1ConnectorsConnectorIDResume Resume connector
-//
-// Resume a paused connector.
-//
-// Corresponds with POST /v1/connectors/{connectorID}/resume (the `PostV1ConnectorsConnectorIDResume` operationId).
-func (c *Client) PostV1ConnectorsConnectorIDResume(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1ConnectorsConnectorIDResumeRequest(c.Server, connectorID)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PostV1ConnectorsConnectorIDRotateWebhook Rotate connector webhook
-//
-// Rotate the webhook credentials for a connector.
-//
-// Corresponds with POST /v1/connectors/{connectorID}/rotate-webhook (the `PostV1ConnectorsConnectorIDRotateWebhook` operationId).
-func (c *Client) PostV1ConnectorsConnectorIDRotateWebhook(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1ConnectorsConnectorIDRotateWebhookRequest(c.Server, connectorID)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PostV1ConnectorsConnectorIDVerify Verify connector
-//
-// Verify that a connector can reach its provider.
-//
-// Corresponds with POST /v1/connectors/{connectorID}/verify (the `PostV1ConnectorsConnectorIDVerify` operationId).
-func (c *Client) PostV1ConnectorsConnectorIDVerify(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1ConnectorsConnectorIDVerifyRequest(c.Server, connectorID)
+func (c *Client) PostV1ChatCompletions(ctx context.Context, params *PostV1ChatCompletionsParams, body PostV1ChatCompletionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostV1ChatCompletionsRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -5013,7 +4692,7 @@ func (c *Client) PostFirewallEvaluate(ctx context.Context, firewallSlug string, 
 
 // GetVectorDatabases List vector databases
 //
-// Returns the vector databases owned by the authenticated account.
+// Returns the vector databases owned by the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 //
 // Corresponds with GET /v1/flexible-vector-databases (the `GetVectorDatabases` operationId).
 func (c *Client) GetVectorDatabases(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -5030,7 +4709,7 @@ func (c *Client) GetVectorDatabases(ctx context.Context, reqEditors ...RequestEd
 
 // PostVectorDatabasesWithBody Create a vector database
 //
-// Creates a new vector database for the authenticated account.
+// Creates a new vector database for the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes any type of body and a specified content type.
 //
@@ -5049,7 +4728,7 @@ func (c *Client) PostVectorDatabasesWithBody(ctx context.Context, contentType st
 
 // PostVectorDatabases Create a vector database
 //
-// Creates a new vector database for the authenticated account.
+// Creates a new vector database for the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -5068,7 +4747,7 @@ func (c *Client) PostVectorDatabases(ctx context.Context, body PostVectorDatabas
 
 // DeleteVectorDatabase Delete a vector database
 //
-// Removes a vector database owned by the authenticated account.
+// Removes a vector database owned by the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 //
 // Corresponds with DELETE /v1/flexible-vector-databases/{databaseID} (the `DeleteVectorDatabase` operationId).
 func (c *Client) DeleteVectorDatabase(ctx context.Context, databaseID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -5085,7 +4764,7 @@ func (c *Client) DeleteVectorDatabase(ctx context.Context, databaseID string, re
 
 // GetVectorDatabase Get a vector database
 //
-// Returns a single vector database owned by the authenticated account.
+// Returns a single vector database owned by the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 //
 // Corresponds with GET /v1/flexible-vector-databases/{databaseID} (the `GetVectorDatabase` operationId).
 func (c *Client) GetVectorDatabase(ctx context.Context, databaseID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -5102,7 +4781,7 @@ func (c *Client) GetVectorDatabase(ctx context.Context, databaseID string, reqEd
 
 // PatchVectorDatabaseWithBody Update a vector database
 //
-// Updates the slug, name, description, or compatible embedding model of an existing vector database. Changing models requires identical vectors for the text test.
+// Updates the slug, name, description, or compatible embedding model of an existing vector database. Changing models requires identical vectors for the text test. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes any type of body and a specified content type.
 //
@@ -5121,7 +4800,7 @@ func (c *Client) PatchVectorDatabaseWithBody(ctx context.Context, databaseID str
 
 // PatchVectorDatabase Update a vector database
 //
-// Updates the slug, name, description, or compatible embedding model of an existing vector database. Changing models requires identical vectors for the text test.
+// Updates the slug, name, description, or compatible embedding model of an existing vector database. Changing models requires identical vectors for the text test. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -5140,7 +4819,7 @@ func (c *Client) PatchVectorDatabase(ctx context.Context, databaseID string, bod
 
 // GetVectorDatabaseDocuments List documents in a vector database
 //
-// Returns documents stored in a vector database with optional pagination.
+// Returns documents stored in a vector database with optional pagination. Accepts a browser session or a Bearer account or personal API key.
 //
 // Corresponds with GET /v1/flexible-vector-databases/{databaseID}/documents (the `GetVectorDatabaseDocuments` operationId).
 func (c *Client) GetVectorDatabaseDocuments(ctx context.Context, databaseID string, params *GetVectorDatabaseDocumentsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -5155,9 +4834,92 @@ func (c *Client) GetVectorDatabaseDocuments(ctx context.Context, databaseID stri
 	return c.Client.Do(req)
 }
 
+// DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID Delete an indexed document
+//
+// Corresponds with DELETE /v1/flexible-vector-databases/{databaseID}/documents/{documentID} (the `DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID` operationId).
+func (c *Client) DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID(ctx context.Context, databaseID string, documentID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDRequest(c.Server, databaseID, documentID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID Read an indexed document
+//
+// Corresponds with GET /v1/flexible-vector-databases/{databaseID}/documents/{documentID} (the `GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID` operationId).
+func (c *Client) GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID(ctx context.Context, databaseID string, documentID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDRequest(c.Server, databaseID, documentID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithBody Create or replace an indexed document
+//
+// Replaces the complete document and recomputes its embedding. The path ID identifies the document.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v1/flexible-vector-databases/{databaseID}/documents/{documentID} (the `PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID` operationId).
+func (c *Client) PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithBody(ctx context.Context, databaseID string, documentID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDRequestWithBody(c.Server, databaseID, documentID, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID Create or replace an indexed document
+//
+// Replaces the complete document and recomputes its embedding. The path ID identifies the document.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v1/flexible-vector-databases/{databaseID}/documents/{documentID} (the `PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID` operationId).
+func (c *Client) PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID(ctx context.Context, databaseID string, documentID string, body PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDRequest(c.Server, databaseID, documentID, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunks Delete every chunk of a document
+//
+// Corresponds with DELETE /v1/flexible-vector-databases/{databaseID}/documents/{documentID}/chunks (the `DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunks` operationId).
+func (c *Client) DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunks(ctx context.Context, databaseID string, documentID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksRequest(c.Server, databaseID, documentID)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PostVectorDatabaseIndexDirectWithBody Index documents directly
 //
-// Indexes documents into a vector database synchronously.
+// Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes any type of body and a specified content type.
 //
@@ -5176,7 +4938,7 @@ func (c *Client) PostVectorDatabaseIndexDirectWithBody(ctx context.Context, data
 
 // PostVectorDatabaseIndexDirect Index documents directly
 //
-// Indexes documents into a vector database synchronously.
+// Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -5195,7 +4957,7 @@ func (c *Client) PostVectorDatabaseIndexDirect(ctx context.Context, databaseID s
 
 // PostVectorDatabaseIndexJobsWithBody Enqueue an index job
 //
-// Enqueues documents for asynchronous indexing into a vector database.
+// Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes any type of body and a specified content type.
 //
@@ -5214,7 +4976,7 @@ func (c *Client) PostVectorDatabaseIndexJobsWithBody(ctx context.Context, databa
 
 // PostVectorDatabaseIndexJobs Enqueue an index job
 //
-// Enqueues documents for asynchronous indexing into a vector database.
+// Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -5233,7 +4995,7 @@ func (c *Client) PostVectorDatabaseIndexJobs(ctx context.Context, databaseID str
 
 // GetVectorDatabaseIndexJob Get an index job
 //
-// Returns the status of an asynchronous index job.
+// Returns the status of an asynchronous index job. Accepts a browser session or a Bearer account or personal API key.
 //
 // Corresponds with GET /v1/flexible-vector-databases/{databaseID}/index-jobs/{jobID} (the `GetVectorDatabaseIndexJob` operationId).
 func (c *Client) GetVectorDatabaseIndexJob(ctx context.Context, databaseID string, jobID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -5250,7 +5012,7 @@ func (c *Client) GetVectorDatabaseIndexJob(ctx context.Context, databaseID strin
 
 // PostVectorDatabaseRecommendWithBody Recommend documents
 //
-// Returns recommended documents for a recommend token.
+// Returns recommended documents for a recommend token. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes any type of body and a specified content type.
 //
@@ -5269,7 +5031,7 @@ func (c *Client) PostVectorDatabaseRecommendWithBody(ctx context.Context, databa
 
 // PostVectorDatabaseRecommend Recommend documents
 //
-// Returns recommended documents for a recommend token.
+// Returns recommended documents for a recommend token. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -5288,7 +5050,7 @@ func (c *Client) PostVectorDatabaseRecommend(ctx context.Context, databaseID str
 
 // PostVectorDatabaseSearchWithBody Search a vector database
 //
-// Searches a vector database by query text and/or image URL.
+// Searches a vector database by query text and/or image URL. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes any type of body and a specified content type.
 //
@@ -5307,7 +5069,7 @@ func (c *Client) PostVectorDatabaseSearchWithBody(ctx context.Context, databaseI
 
 // PostVectorDatabaseSearch Search a vector database
 //
-// Searches a vector database by query text and/or image URL.
+// Searches a vector database by query text and/or image URL. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -5326,7 +5088,7 @@ func (c *Client) PostVectorDatabaseSearch(ctx context.Context, databaseID string
 
 // PostVectorDatabaseViewElementWithBody View an element
 //
-// Records a view for a document and returns a recommend token.
+// Records a view for a document and returns a recommend token. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes any type of body and a specified content type.
 //
@@ -5345,7 +5107,7 @@ func (c *Client) PostVectorDatabaseViewElementWithBody(ctx context.Context, data
 
 // PostVectorDatabaseViewElement View an element
 //
-// Records a view for a document and returns a recommend token.
+// Records a view for a document and returns a recommend token. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -6034,6 +5796,44 @@ func (c *Client) GetModelsFixed(ctx context.Context, reqEditors ...RequestEditor
 	return c.Client.Do(req)
 }
 
+// PostV1MotionGenerationWithBody Generate skeletal motion with NVIDIA Kimodo
+//
+// Account-owned serving name or instance UUID. Provide a text prompt, Kimodo kinematic constraints, or both. Generates one SOMA-77 animation as BVH at 30 fps. Duration is 30 to 300 frames and defaults to 120. JSON requests are limited to 2 MiB.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/motions/generations (the `PostV1MotionGeneration` operationId).
+func (c *Client) PostV1MotionGenerationWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostV1MotionGenerationRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostV1MotionGeneration Generate skeletal motion with NVIDIA Kimodo
+//
+// Account-owned serving name or instance UUID. Provide a text prompt, Kimodo kinematic constraints, or both. Generates one SOMA-77 animation as BVH at 30 fps. Duration is 30 to 300 frames and defaults to 120. JSON requests are limited to 2 MiB.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/motions/generations (the `PostV1MotionGeneration` operationId).
+func (c *Client) PostV1MotionGeneration(ctx context.Context, body PostV1MotionGenerationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostV1MotionGenerationRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetNotifications List notifications
 //
 // Returns notifications for the authenticated account, newest first.
@@ -6197,7 +5997,7 @@ func (c *Client) GetPrometheusVLLMMetrics(ctx context.Context, params *GetPromet
 
 // GetV1PublicEndpoints List public serving endpoints
 //
-// Returns all publicly available model-serving endpoints and their token or audio-duration prices. No authentication required.
+// Returns public model-serving endpoints, their prices and regions. Region is null if unspecified. No authentication required.
 //
 // Corresponds with GET /v1/public/endpoints (the `GetV1PublicEndpoints` operationId).
 func (c *Client) GetV1PublicEndpoints(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -6457,13 +6257,13 @@ func (c *Client) GetV1ResponsesWebSocket(ctx context.Context, reqEditors ...Requ
 
 // PostV1ResponsesWithBody OpenAI-compatible Responses API
 //
-// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true.
+// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
 //
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /v1/responses (the `PostV1Responses` operationId).
-func (c *Client) PostV1ResponsesWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1ResponsesRequestWithBody(c.Server, contentType, body)
+func (c *Client) PostV1ResponsesWithBody(ctx context.Context, params *PostV1ResponsesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostV1ResponsesRequestWithBody(c.Server, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -6476,13 +6276,13 @@ func (c *Client) PostV1ResponsesWithBody(ctx context.Context, contentType string
 
 // PostV1Responses OpenAI-compatible Responses API
 //
-// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true.
+// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
 //
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /v1/responses (the `PostV1Responses` operationId).
-func (c *Client) PostV1Responses(ctx context.Context, body PostV1ResponsesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1ResponsesRequest(c.Server, body)
+func (c *Client) PostV1Responses(ctx context.Context, params *PostV1ResponsesParams, body PostV1ResponsesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostV1ResponsesRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -6495,13 +6295,13 @@ func (c *Client) PostV1Responses(ctx context.Context, body PostV1ResponsesJSONRe
 
 // PostV1ResponsesCompactWithBody Compact a Responses conversation
 //
-// Compresses a conversation history into a compact representation for context management. Accepts Bearer access tokens or API keys.
+// Compresses a conversation history into a compact representation for context management. Accepts Bearer access tokens or API keys. User message content can include input_file parts with filename and base64 file_data.
 //
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /v1/responses/compact (the `PostV1ResponsesCompact` operationId).
-func (c *Client) PostV1ResponsesCompactWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1ResponsesCompactRequestWithBody(c.Server, contentType, body)
+func (c *Client) PostV1ResponsesCompactWithBody(ctx context.Context, params *PostV1ResponsesCompactParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostV1ResponsesCompactRequestWithBody(c.Server, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -6514,13 +6314,13 @@ func (c *Client) PostV1ResponsesCompactWithBody(ctx context.Context, contentType
 
 // PostV1ResponsesCompact Compact a Responses conversation
 //
-// Compresses a conversation history into a compact representation for context management. Accepts Bearer access tokens or API keys.
+// Compresses a conversation history into a compact representation for context management. Accepts Bearer access tokens or API keys. User message content can include input_file parts with filename and base64 file_data.
 //
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /v1/responses/compact (the `PostV1ResponsesCompact` operationId).
-func (c *Client) PostV1ResponsesCompact(ctx context.Context, body PostV1ResponsesCompactJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostV1ResponsesCompactRequest(c.Server, body)
+func (c *Client) PostV1ResponsesCompact(ctx context.Context, params *PostV1ResponsesCompactParams, body PostV1ResponsesCompactJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostV1ResponsesCompactRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -7730,6 +7530,33 @@ func NewGetHealthRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewGetHealthServicesRequest constructs an http.Request for the GetHealthServices method
+func NewGetHealthServicesRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/health/services")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewPostRuntimeNotifyCrashRequest calls the generic PostRuntimeNotifyCrash builder with application/json body
 func NewPostRuntimeNotifyCrashRequest(server string, body PostRuntimeNotifyCrashJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -8226,8 +8053,19 @@ func NewGetApiKeysRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
-// NewPostApiKeysRequest constructs an http.Request for the PostApiKeys method
-func NewPostApiKeysRequest(server string) (*http.Request, error) {
+// NewPostApiKeysRequest calls the generic PostApiKeys builder with application/json body
+func NewPostApiKeysRequest(server string, body PostApiKeysJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPostApiKeysRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPostApiKeysRequestWithBody constructs an http.Request for the PostApiKeys method, with any body, and a specified content type
+func NewPostApiKeysRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -8236,6 +8074,123 @@ func NewPostApiKeysRequest(server string) (*http.Request, error) {
 	}
 
 	operationPath := fmt.Sprintf("/v1/api-keys")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteApiKeysKeyIDRequest constructs an http.Request for the DeleteApiKeysKeyID method
+func NewDeleteApiKeysKeyIDRequest(server string, keyID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "keyID", keyID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/api-keys/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPatchApiKeysKeyIDRequest calls the generic PatchApiKeysKeyID builder with application/json body
+func NewPatchApiKeysKeyIDRequest(server string, keyID string, body PatchApiKeysKeyIDJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPatchApiKeysKeyIDRequestWithBody(server, keyID, "application/json", bodyReader)
+}
+
+// NewPatchApiKeysKeyIDRequestWithBody constructs an http.Request for the PatchApiKeysKeyID method, with any body, and a specified content type
+func NewPatchApiKeysKeyIDRequestWithBody(server string, keyID string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "keyID", keyID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/api-keys/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPostApiKeysKeyIDReactivateRequest constructs an http.Request for the PostApiKeysKeyIDReactivate method
+func NewPostApiKeysKeyIDReactivateRequest(server string, keyID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "keyID", keyID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/api-keys/%s/reactivate", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -9791,317 +9746,6 @@ func NewGetAuthVerifyEmailRequest(server string, params *GetAuthVerifyEmailParam
 	return req, nil
 }
 
-// NewGetV1AutomationsRequest constructs an http.Request for the GetV1Automations method
-func NewGetV1AutomationsRequest(server string) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/automations")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPostV1AutomationsRequest calls the generic PostV1Automations builder with application/json body
-func NewPostV1AutomationsRequest(server string, body PostV1AutomationsJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewPostV1AutomationsRequestWithBody(server, "application/json", bodyReader)
-}
-
-// NewPostV1AutomationsRequestWithBody constructs an http.Request for the PostV1Automations method, with any body, and a specified content type
-func NewPostV1AutomationsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/automations")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewGetV1AutomationsTypesRequest constructs an http.Request for the GetV1AutomationsTypes method
-func NewGetV1AutomationsTypesRequest(server string) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/automations/types")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDeleteV1AutomationsAutomationIDRequest constructs an http.Request for the DeleteV1AutomationsAutomationID method
-func NewDeleteV1AutomationsAutomationIDRequest(server string, automationID string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "automationID", automationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/automations/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewGetV1AutomationsAutomationIDRequest constructs an http.Request for the GetV1AutomationsAutomationID method
-func NewGetV1AutomationsAutomationIDRequest(server string, automationID string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "automationID", automationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/automations/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPatchV1AutomationsAutomationIDRequest calls the generic PatchV1AutomationsAutomationID builder with application/json body
-func NewPatchV1AutomationsAutomationIDRequest(server string, automationID string, body PatchV1AutomationsAutomationIDJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewPatchV1AutomationsAutomationIDRequestWithBody(server, automationID, "application/json", bodyReader)
-}
-
-// NewPatchV1AutomationsAutomationIDRequestWithBody constructs an http.Request for the PatchV1AutomationsAutomationID method, with any body, and a specified content type
-func NewPatchV1AutomationsAutomationIDRequestWithBody(server string, automationID string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "automationID", automationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/automations/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewPostV1AutomationsAutomationIDPauseRequest constructs an http.Request for the PostV1AutomationsAutomationIDPause method
-func NewPostV1AutomationsAutomationIDPauseRequest(server string, automationID string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "automationID", automationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/automations/%s/pause", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPostV1AutomationsAutomationIDResumeRequest constructs an http.Request for the PostV1AutomationsAutomationIDResume method
-func NewPostV1AutomationsAutomationIDResumeRequest(server string, automationID string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "automationID", automationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/automations/%s/resume", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPostV1AutomationsAutomationIDValidateRequest constructs an http.Request for the PostV1AutomationsAutomationIDValidate method
-func NewPostV1AutomationsAutomationIDValidateRequest(server string, automationID string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "automationID", automationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/automations/%s/validate", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewGetBillingBalanceRequest constructs an http.Request for the GetBillingBalance method
 func NewGetBillingBalanceRequest(server string) (*http.Request, error) {
 	var err error
@@ -10610,19 +10254,167 @@ func NewCancelV1BiomolecularJobRequest(server string, jobId string) (*http.Reque
 	return req, nil
 }
 
-// NewPostV1ChatCompletionsRequest calls the generic PostV1ChatCompletions builder with application/json body
-func NewPostV1ChatCompletionsRequest(server string, body PostV1ChatCompletionsJSONRequestBody) (*http.Request, error) {
+// NewListCellGemmaAssayGenesRequest constructs an http.Request for the ListCellGemmaAssayGenes method
+func NewListCellGemmaAssayGenesRequest(server string, assay string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "assay", assay, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/cellgemma/assays/%s/genes", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPredictCellGemmaAssayRequest calls the generic PredictCellGemmaAssay builder with application/json body
+func NewPredictCellGemmaAssayRequest(server string, body PredictCellGemmaAssayJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPostV1ChatCompletionsRequestWithBody(server, "application/json", bodyReader)
+	return NewPredictCellGemmaAssayRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPredictCellGemmaAssayRequestWithBody constructs an http.Request for the PredictCellGemmaAssay method, with any body, and a specified content type
+func NewPredictCellGemmaAssayRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/cellgemma/predictions")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListCellGemmaPresetsRequest constructs an http.Request for the ListCellGemmaPresets method
+func NewListCellGemmaPresetsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/cellgemma/presets")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPredictCellGemmaPresetRequest calls the generic PredictCellGemmaPreset builder with application/json body
+func NewPredictCellGemmaPresetRequest(server string, preset string, body PredictCellGemmaPresetJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPredictCellGemmaPresetRequestWithBody(server, preset, "application/json", bodyReader)
+}
+
+// NewPredictCellGemmaPresetRequestWithBody constructs an http.Request for the PredictCellGemmaPreset method, with any body, and a specified content type
+func NewPredictCellGemmaPresetRequestWithBody(server string, preset string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "preset", preset, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/cellgemma/presets/%s/predictions", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPostV1ChatCompletionsRequest calls the generic PostV1ChatCompletions builder with application/json body
+func NewPostV1ChatCompletionsRequest(server string, params *PostV1ChatCompletionsParams, body PostV1ChatCompletionsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPostV1ChatCompletionsRequestWithBody(server, params, "application/json", bodyReader)
 }
 
 // NewPostV1ChatCompletionsRequestWithBody constructs an http.Request for the PostV1ChatCompletions method, with any body, and a specified content type
-func NewPostV1ChatCompletionsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+func NewPostV1ChatCompletionsRequestWithBody(server string, params *PostV1ChatCompletionsParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -10647,499 +10439,30 @@ func NewPostV1ChatCompletionsRequestWithBody(server string, contentType string, 
 
 	req.Header.Add("Content-Type", contentType)
 
-	return req, nil
-}
+	if params != nil {
 
-// NewGetV1ConnectorsRequest constructs an http.Request for the GetV1Connectors method
-func NewGetV1ConnectorsRequest(server string) (*http.Request, error) {
-	var err error
+		if params.XParanoid != nil {
+			var headerParam0 string
 
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-paranoid", *params.XParanoid, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "boolean", Format: ""})
+			if err != nil {
+				return nil, err
+			}
 
-	operationPath := fmt.Sprintf("/v1/connectors")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
+			req.Header.Set("x-paranoid", headerParam0)
+		}
 
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
+		if params.XParanoidMode != nil {
+			var headerParam1 string
 
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "x-paranoid-mode", *params.XParanoidMode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
 
-	return req, nil
-}
+			req.Header.Set("x-paranoid-mode", headerParam1)
+		}
 
-// NewPostV1ConnectorsRequest calls the generic PostV1Connectors builder with application/json body
-func NewPostV1ConnectorsRequest(server string, body PostV1ConnectorsJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewPostV1ConnectorsRequestWithBody(server, "application/json", bodyReader)
-}
-
-// NewPostV1ConnectorsRequestWithBody constructs an http.Request for the PostV1Connectors method, with any body, and a specified content type
-func NewPostV1ConnectorsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/connectors")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewGetV1ConnectorsTypesRequest constructs an http.Request for the GetV1ConnectorsTypes method
-func NewGetV1ConnectorsTypesRequest(server string) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/connectors/types")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDeleteV1ConnectorsConnectorIDRequest constructs an http.Request for the DeleteV1ConnectorsConnectorID method
-func NewDeleteV1ConnectorsConnectorIDRequest(server string, connectorID string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectorID", connectorID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/connectors/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewGetV1ConnectorsConnectorIDRequest constructs an http.Request for the GetV1ConnectorsConnectorID method
-func NewGetV1ConnectorsConnectorIDRequest(server string, connectorID string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectorID", connectorID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/connectors/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPatchV1ConnectorsConnectorIDRequest calls the generic PatchV1ConnectorsConnectorID builder with application/json body
-func NewPatchV1ConnectorsConnectorIDRequest(server string, connectorID string, body PatchV1ConnectorsConnectorIDJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewPatchV1ConnectorsConnectorIDRequestWithBody(server, connectorID, "application/json", bodyReader)
-}
-
-// NewPatchV1ConnectorsConnectorIDRequestWithBody constructs an http.Request for the PatchV1ConnectorsConnectorID method, with any body, and a specified content type
-func NewPatchV1ConnectorsConnectorIDRequestWithBody(server string, connectorID string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectorID", connectorID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/connectors/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewGetV1ConnectorsConnectorIDAccessRequestsRequest constructs an http.Request for the GetV1ConnectorsConnectorIDAccessRequests method
-func NewGetV1ConnectorsConnectorIDAccessRequestsRequest(server string, connectorID string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectorID", connectorID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/connectors/%s/access-requests", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveRequest constructs an http.Request for the PostV1ConnectorsConnectorIDAccessRequestsRequestIDApprove method
-func NewPostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveRequest(server string, connectorID string, requestID string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectorID", connectorID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "requestID", requestID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/connectors/%s/access-requests/%s/approve", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectRequest constructs an http.Request for the PostV1ConnectorsConnectorIDAccessRequestsRequestIDReject method
-func NewPostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectRequest(server string, connectorID string, requestID string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectorID", connectorID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "requestID", requestID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/connectors/%s/access-requests/%s/reject", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPostV1ConnectorsConnectorIDPauseRequest constructs an http.Request for the PostV1ConnectorsConnectorIDPause method
-func NewPostV1ConnectorsConnectorIDPauseRequest(server string, connectorID string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectorID", connectorID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/connectors/%s/pause", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewGetV1ConnectorsConnectorIDPrincipalsRequest constructs an http.Request for the GetV1ConnectorsConnectorIDPrincipals method
-func NewGetV1ConnectorsConnectorIDPrincipalsRequest(server string, connectorID string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectorID", connectorID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/connectors/%s/principals", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPostV1ConnectorsConnectorIDResumeRequest constructs an http.Request for the PostV1ConnectorsConnectorIDResume method
-func NewPostV1ConnectorsConnectorIDResumeRequest(server string, connectorID string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectorID", connectorID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/connectors/%s/resume", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPostV1ConnectorsConnectorIDRotateWebhookRequest constructs an http.Request for the PostV1ConnectorsConnectorIDRotateWebhook method
-func NewPostV1ConnectorsConnectorIDRotateWebhookRequest(server string, connectorID string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectorID", connectorID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/connectors/%s/rotate-webhook", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPostV1ConnectorsConnectorIDVerifyRequest constructs an http.Request for the PostV1ConnectorsConnectorIDVerify method
-func NewPostV1ConnectorsConnectorIDVerifyRequest(server string, connectorID string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectorID", connectorID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/connectors/%s/verify", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
 	}
 
 	return req, nil
@@ -11884,6 +11207,18 @@ func NewGetVectorDatabaseDocumentsRequest(server string, databaseID string, para
 
 		}
 
+		if params.ParentDocumentId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "parent_document_id", *params.ParentDocumentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -11891,6 +11226,183 @@ func NewGetVectorDatabaseDocumentsRequest(server string, databaseID string, para
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDRequest constructs an http.Request for the DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID method
+func NewDeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDRequest(server string, databaseID string, documentID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "databaseID", databaseID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "documentID", documentID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/flexible-vector-databases/%s/documents/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDRequest constructs an http.Request for the GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID method
+func NewGetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDRequest(server string, databaseID string, documentID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "databaseID", databaseID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "documentID", documentID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/flexible-vector-databases/%s/documents/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDRequest calls the generic PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID builder with application/json body
+func NewPutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDRequest(server string, databaseID string, documentID string, body PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDRequestWithBody(server, databaseID, documentID, "application/json", bodyReader)
+}
+
+// NewPutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDRequestWithBody constructs an http.Request for the PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID method, with any body, and a specified content type
+func NewPutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDRequestWithBody(server string, databaseID string, documentID string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "databaseID", databaseID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "documentID", documentID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/flexible-vector-databases/%s/documents/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksRequest constructs an http.Request for the DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunks method
+func NewDeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksRequest(server string, databaseID string, documentID string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "databaseID", databaseID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "documentID", documentID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/flexible-vector-databases/%s/documents/%s/chunks", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -13534,6 +13046,46 @@ func NewGetModelsFixedRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewPostV1MotionGenerationRequest calls the generic PostV1MotionGeneration builder with application/json body
+func NewPostV1MotionGenerationRequest(server string, body PostV1MotionGenerationJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPostV1MotionGenerationRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPostV1MotionGenerationRequestWithBody constructs an http.Request for the PostV1MotionGeneration method, with any body, and a specified content type
+func NewPostV1MotionGenerationRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/motions/generations")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetNotificationsRequest constructs an http.Request for the GetNotifications method
 func NewGetNotificationsRequest(server string, params *GetNotificationsParams) (*http.Request, error) {
 	var err error
@@ -14450,18 +14002,18 @@ func NewGetV1ResponsesWebSocketRequest(server string) (*http.Request, error) {
 }
 
 // NewPostV1ResponsesRequest calls the generic PostV1Responses builder with application/json body
-func NewPostV1ResponsesRequest(server string, body PostV1ResponsesJSONRequestBody) (*http.Request, error) {
+func NewPostV1ResponsesRequest(server string, params *PostV1ResponsesParams, body PostV1ResponsesJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPostV1ResponsesRequestWithBody(server, "application/json", bodyReader)
+	return NewPostV1ResponsesRequestWithBody(server, params, "application/json", bodyReader)
 }
 
 // NewPostV1ResponsesRequestWithBody constructs an http.Request for the PostV1Responses method, with any body, and a specified content type
-func NewPostV1ResponsesRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+func NewPostV1ResponsesRequestWithBody(server string, params *PostV1ResponsesParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -14486,22 +14038,48 @@ func NewPostV1ResponsesRequestWithBody(server string, contentType string, body i
 
 	req.Header.Add("Content-Type", contentType)
 
+	if params != nil {
+
+		if params.XParanoid != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-paranoid", *params.XParanoid, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "boolean", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-paranoid", headerParam0)
+		}
+
+		if params.XParanoidMode != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "x-paranoid-mode", *params.XParanoidMode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-paranoid-mode", headerParam1)
+		}
+
+	}
+
 	return req, nil
 }
 
 // NewPostV1ResponsesCompactRequest calls the generic PostV1ResponsesCompact builder with application/json body
-func NewPostV1ResponsesCompactRequest(server string, body PostV1ResponsesCompactJSONRequestBody) (*http.Request, error) {
+func NewPostV1ResponsesCompactRequest(server string, params *PostV1ResponsesCompactParams, body PostV1ResponsesCompactJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPostV1ResponsesCompactRequestWithBody(server, "application/json", bodyReader)
+	return NewPostV1ResponsesCompactRequestWithBody(server, params, "application/json", bodyReader)
 }
 
 // NewPostV1ResponsesCompactRequestWithBody constructs an http.Request for the PostV1ResponsesCompact method, with any body, and a specified content type
-func NewPostV1ResponsesCompactRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+func NewPostV1ResponsesCompactRequestWithBody(server string, params *PostV1ResponsesCompactParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -14525,6 +14103,32 @@ func NewPostV1ResponsesCompactRequestWithBody(server string, contentType string,
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XParanoid != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-paranoid", *params.XParanoid, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "boolean", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-paranoid", headerParam0)
+		}
+
+		if params.XParanoidMode != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "x-paranoid-mode", *params.XParanoidMode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-paranoid-mode", headerParam1)
+		}
+
+	}
 
 	return req, nil
 }
@@ -16604,6 +16208,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /health (the `GetHealth` operationId).
 	GetHealthWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetHealthResponse, error)
 
+	// GetHealthServicesWithResponse Microservice health
+	//
+	// Public health snapshot of platform services and their basic infrastructure dependencies. No token, browser session or account lookup is required. Uses existing internal service credentials and parallel standard gRPC Health/List calls with 1.5 second service deadlines and a two second overall deadline. Partial results remain available when a service fails. The ordinary public IP rate limit applies.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /health/services (the `GetHealthServices` operationId).
+	GetHealthServicesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetHealthServicesResponse, error)
+
 	// PostRuntimeNotifyCrashWithBodyWithResponse Report a runtime pod crash
 	//
 	// Handles crash notifications from runtime pods. The request must include a valid runtime JWT in the Authorization header (not a user Bearer token).
@@ -16802,14 +16415,55 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/api-keys (the `GetApiKeys` operationId).
 	GetApiKeysWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetApiKeysResponse, error)
 
+	// PostApiKeysWithBodyWithResponse Create an API key for the selected account
+	//
+	// Issues a new API key for the active account context and returns the plaintext key once.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/api-keys (the `PostApiKeys` operationId).
+	PostApiKeysWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostApiKeysResponse, error)
+
 	// PostApiKeysWithResponse Create an API key for the selected account
 	//
 	// Issues a new API key for the active account context and returns the plaintext key once.
 	//
-	// Returns a wrapper object for the known response body format(s).
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/api-keys (the `PostApiKeys` operationId).
-	PostApiKeysWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PostApiKeysResponse, error)
+	PostApiKeysWithResponse(ctx context.Context, body PostApiKeysJSONRequestBody, reqEditors ...RequestEditorFn) (*PostApiKeysResponse, error)
+
+	// DeleteApiKeysKeyIDWithResponse Permanently delete an account API key
+	//
+	// Deletes the key and immediately prevents further authentication.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/api-keys/{keyID} (the `DeleteApiKeysKeyID` operationId).
+	DeleteApiKeysKeyIDWithResponse(ctx context.Context, keyID string, reqEditors ...RequestEditorFn) (*DeleteApiKeysKeyIDResponse, error)
+
+	// PatchApiKeysKeyIDWithBodyWithResponse Update an account API key description
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/api-keys/{keyID} (the `PatchApiKeysKeyID` operationId).
+	PatchApiKeysKeyIDWithBodyWithResponse(ctx context.Context, keyID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchApiKeysKeyIDResponse, error)
+
+	// PatchApiKeysKeyIDWithResponse Update an account API key description
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/api-keys/{keyID} (the `PatchApiKeysKeyID` operationId).
+	PatchApiKeysKeyIDWithResponse(ctx context.Context, keyID string, body PatchApiKeysKeyIDJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchApiKeysKeyIDResponse, error)
+
+	// PostApiKeysKeyIDReactivateWithResponse Reactivate a revoked account API key
+	//
+	// Re-enables the existing secret for a revoked key in the active account.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/api-keys/{keyID}/reactivate (the `PostApiKeysKeyIDReactivate` operationId).
+	PostApiKeysKeyIDReactivateWithResponse(ctx context.Context, keyID string, reqEditors ...RequestEditorFn) (*PostApiKeysKeyIDReactivateResponse, error)
 
 	// PostApiKeysKeyIDRevokeWithResponse Revoke an API key
 	//
@@ -17306,105 +16960,6 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/auth/verify-email (the `GetAuthVerifyEmail` operationId).
 	GetAuthVerifyEmailWithResponse(ctx context.Context, params *GetAuthVerifyEmailParams, reqEditors ...RequestEditorFn) (*GetAuthVerifyEmailResponse, error)
 
-	// GetV1AutomationsWithResponse List automations
-	//
-	// List automations belonging to the current account.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /v1/automations (the `GetV1Automations` operationId).
-	GetV1AutomationsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetV1AutomationsResponse, error)
-
-	// PostV1AutomationsWithBodyWithResponse Create automation
-	//
-	// Create an account-scoped automation connecting input, processor, and output resources.
-	//
-	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with POST /v1/automations (the `PostV1Automations` operationId).
-	PostV1AutomationsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostV1AutomationsResponse, error)
-
-	// PostV1AutomationsWithResponse Create automation
-	//
-	// Create an account-scoped automation connecting input, processor, and output resources.
-	//
-	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with POST /v1/automations (the `PostV1Automations` operationId).
-	PostV1AutomationsWithResponse(ctx context.Context, body PostV1AutomationsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostV1AutomationsResponse, error)
-
-	// GetV1AutomationsTypesWithResponse List automation types
-	//
-	// List automation processor types supported by the platform.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /v1/automations/types (the `GetV1AutomationsTypes` operationId).
-	GetV1AutomationsTypesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetV1AutomationsTypesResponse, error)
-
-	// DeleteV1AutomationsAutomationIDWithResponse Delete automation
-	//
-	// Delete an account-scoped automation.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with DELETE /v1/automations/{automationID} (the `DeleteV1AutomationsAutomationID` operationId).
-	DeleteV1AutomationsAutomationIDWithResponse(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*DeleteV1AutomationsAutomationIDResponse, error)
-
-	// GetV1AutomationsAutomationIDWithResponse Get automation
-	//
-	// Get an account-scoped automation by ID.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /v1/automations/{automationID} (the `GetV1AutomationsAutomationID` operationId).
-	GetV1AutomationsAutomationIDWithResponse(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*GetV1AutomationsAutomationIDResponse, error)
-
-	// PatchV1AutomationsAutomationIDWithBodyWithResponse Update automation
-	//
-	// Update an account-scoped automation.
-	//
-	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with PATCH /v1/automations/{automationID} (the `PatchV1AutomationsAutomationID` operationId).
-	PatchV1AutomationsAutomationIDWithBodyWithResponse(ctx context.Context, automationID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchV1AutomationsAutomationIDResponse, error)
-
-	// PatchV1AutomationsAutomationIDWithResponse Update automation
-	//
-	// Update an account-scoped automation.
-	//
-	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with PATCH /v1/automations/{automationID} (the `PatchV1AutomationsAutomationID` operationId).
-	PatchV1AutomationsAutomationIDWithResponse(ctx context.Context, automationID string, body PatchV1AutomationsAutomationIDJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchV1AutomationsAutomationIDResponse, error)
-
-	// PostV1AutomationsAutomationIDPauseWithResponse Pause automation
-	//
-	// Pause an active automation.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with POST /v1/automations/{automationID}/pause (the `PostV1AutomationsAutomationIDPause` operationId).
-	PostV1AutomationsAutomationIDPauseWithResponse(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*PostV1AutomationsAutomationIDPauseResponse, error)
-
-	// PostV1AutomationsAutomationIDResumeWithResponse Resume automation
-	//
-	// Resume a paused automation.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with POST /v1/automations/{automationID}/resume (the `PostV1AutomationsAutomationIDResume` operationId).
-	PostV1AutomationsAutomationIDResumeWithResponse(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*PostV1AutomationsAutomationIDResumeResponse, error)
-
-	// PostV1AutomationsAutomationIDValidateWithResponse Validate automation
-	//
-	// Validate an automation's connector and processor configuration.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with POST /v1/automations/{automationID}/validate (the `PostV1AutomationsAutomationIDValidate` operationId).
-	PostV1AutomationsAutomationIDValidateWithResponse(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*PostV1AutomationsAutomationIDValidateResponse, error)
-
 	// GetBillingBalanceWithResponse Get the current account balance
 	//
 	// Returns the billing balance of the authenticated account.
@@ -17532,167 +17087,75 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/biomolecular/jobs/{job_id}/cancel (the `CancelV1BiomolecularJob` operationId).
 	CancelV1BiomolecularJobWithResponse(ctx context.Context, jobId string, reqEditors ...RequestEditorFn) (*CancelV1BiomolecularJobResponse, error)
 
+	// ListCellGemmaAssayGenesWithResponse List the gene symbols for a CellGemma assay
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/cellgemma/assays/{assay}/genes (the `ListCellGemmaAssayGenes` operationId).
+	ListCellGemmaAssayGenesWithResponse(ctx context.Context, assay string, reqEditors ...RequestEditorFn) (*ListCellGemmaAssayGenesResponse, error)
+
+	// PredictCellGemmaAssayWithBodyWithResponse Predict a CellGemma response with a published assay decoder
+	//
+	// Uses a public control ID or a submitted normalized expression profile and the selected assay's chemical, genetic, cytokine or clinical perturbations. Chemical prompts use a fixed 0.5 µM reference condition. Optional outputs include the full profile and expression for up to 20 target genes.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/cellgemma/predictions (the `PredictCellGemmaAssay` operationId).
+	PredictCellGemmaAssayWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PredictCellGemmaAssayResponse, error)
+
+	// PredictCellGemmaAssayWithResponse Predict a CellGemma response with a published assay decoder
+	//
+	// Uses a public control ID or a submitted normalized expression profile and the selected assay's chemical, genetic, cytokine or clinical perturbations. Chemical prompts use a fixed 0.5 µM reference condition. Optional outputs include the full profile and expression for up to 20 target genes.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/cellgemma/predictions (the `PredictCellGemmaAssay` operationId).
+	PredictCellGemmaAssayWithResponse(ctx context.Context, body PredictCellGemmaAssayJSONRequestBody, reqEditors ...RequestEditorFn) (*PredictCellGemmaAssayResponse, error)
+
+	// ListCellGemmaPresetsWithResponse List the published CellGemma playground examples
+	//
+	// Includes the CellGemma deployments available to the authenticated account, supported assay decoders and public controls, and published examples.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/cellgemma/presets (the `ListCellGemmaPresets` operationId).
+	ListCellGemmaPresetsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListCellGemmaPresetsResponse, error)
+
+	// PredictCellGemmaPresetWithBodyWithResponse Predict the response to a CellGemma perturbation
+	//
+	// Runs a published A549 chemical example, a custom A549 substance, or a published K562 genetic example on the selected CellGemma vLLM deployment. Custom substances use the reserved preset "custom" with name and smiles. The concentration defaults to 0.5 µM. Each prediction returns up to 24 featured genes. Set include_profile to true for the full expression profile. Supply up to 20 target_genes for expression at specific genes.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/cellgemma/presets/{preset}/predictions (the `PredictCellGemmaPreset` operationId).
+	PredictCellGemmaPresetWithBodyWithResponse(ctx context.Context, preset string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PredictCellGemmaPresetResponse, error)
+
+	// PredictCellGemmaPresetWithResponse Predict the response to a CellGemma perturbation
+	//
+	// Runs a published A549 chemical example, a custom A549 substance, or a published K562 genetic example on the selected CellGemma vLLM deployment. Custom substances use the reserved preset "custom" with name and smiles. The concentration defaults to 0.5 µM. Each prediction returns up to 24 featured genes. Set include_profile to true for the full expression profile. Supply up to 20 target_genes for expression at specific genes.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/cellgemma/presets/{preset}/predictions (the `PredictCellGemmaPreset` operationId).
+	PredictCellGemmaPresetWithResponse(ctx context.Context, preset string, body PredictCellGemmaPresetJSONRequestBody, reqEditors ...RequestEditorFn) (*PredictCellGemmaPresetResponse, error)
+
 	// PostV1ChatCompletionsWithBodyWithResponse OpenAI-compatible chat completions
 	//
-	// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true.
+	// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/chat/completions (the `PostV1ChatCompletions` operationId).
-	PostV1ChatCompletionsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostV1ChatCompletionsResponse, error)
+	PostV1ChatCompletionsWithBodyWithResponse(ctx context.Context, params *PostV1ChatCompletionsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostV1ChatCompletionsResponse, error)
 
 	// PostV1ChatCompletionsWithResponse OpenAI-compatible chat completions
 	//
-	// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true.
+	// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/chat/completions (the `PostV1ChatCompletions` operationId).
-	PostV1ChatCompletionsWithResponse(ctx context.Context, body PostV1ChatCompletionsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostV1ChatCompletionsResponse, error)
-
-	// GetV1ConnectorsWithResponse List connectors
-	//
-	// List connectors belonging to the current account.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /v1/connectors (the `GetV1Connectors` operationId).
-	GetV1ConnectorsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetV1ConnectorsResponse, error)
-
-	// PostV1ConnectorsWithBodyWithResponse Create connector
-	//
-	// Create an account-scoped connector.
-	//
-	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with POST /v1/connectors (the `PostV1Connectors` operationId).
-	PostV1ConnectorsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostV1ConnectorsResponse, error)
-
-	// PostV1ConnectorsWithResponse Create connector
-	//
-	// Create an account-scoped connector.
-	//
-	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with POST /v1/connectors (the `PostV1Connectors` operationId).
-	PostV1ConnectorsWithResponse(ctx context.Context, body PostV1ConnectorsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostV1ConnectorsResponse, error)
-
-	// GetV1ConnectorsTypesWithResponse List connector types
-	//
-	// List connector types supported by the platform.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /v1/connectors/types (the `GetV1ConnectorsTypes` operationId).
-	GetV1ConnectorsTypesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetV1ConnectorsTypesResponse, error)
-
-	// DeleteV1ConnectorsConnectorIDWithResponse Delete connector
-	//
-	// Delete an account-scoped connector.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with DELETE /v1/connectors/{connectorID} (the `DeleteV1ConnectorsConnectorID` operationId).
-	DeleteV1ConnectorsConnectorIDWithResponse(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*DeleteV1ConnectorsConnectorIDResponse, error)
-
-	// GetV1ConnectorsConnectorIDWithResponse Get connector
-	//
-	// Get an account-scoped connector by ID.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /v1/connectors/{connectorID} (the `GetV1ConnectorsConnectorID` operationId).
-	GetV1ConnectorsConnectorIDWithResponse(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*GetV1ConnectorsConnectorIDResponse, error)
-
-	// PatchV1ConnectorsConnectorIDWithBodyWithResponse Update connector
-	//
-	// Update an account-scoped connector configuration.
-	//
-	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with PATCH /v1/connectors/{connectorID} (the `PatchV1ConnectorsConnectorID` operationId).
-	PatchV1ConnectorsConnectorIDWithBodyWithResponse(ctx context.Context, connectorID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchV1ConnectorsConnectorIDResponse, error)
-
-	// PatchV1ConnectorsConnectorIDWithResponse Update connector
-	//
-	// Update an account-scoped connector configuration.
-	//
-	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with PATCH /v1/connectors/{connectorID} (the `PatchV1ConnectorsConnectorID` operationId).
-	PatchV1ConnectorsConnectorIDWithResponse(ctx context.Context, connectorID string, body PatchV1ConnectorsConnectorIDJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchV1ConnectorsConnectorIDResponse, error)
-
-	// GetV1ConnectorsConnectorIDAccessRequestsWithResponse List connector access requests
-	//
-	// List access requests for a connector.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /v1/connectors/{connectorID}/access-requests (the `GetV1ConnectorsConnectorIDAccessRequests` operationId).
-	GetV1ConnectorsConnectorIDAccessRequestsWithResponse(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*GetV1ConnectorsConnectorIDAccessRequestsResponse, error)
-
-	// PostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveWithResponse Approve connector access request
-	//
-	// Approve a pending connector access request.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with POST /v1/connectors/{connectorID}/access-requests/{requestID}/approve (the `PostV1ConnectorsConnectorIDAccessRequestsRequestIDApprove` operationId).
-	PostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveWithResponse(ctx context.Context, connectorID string, requestID string, reqEditors ...RequestEditorFn) (*PostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveResponse, error)
-
-	// PostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectWithResponse Reject connector access request
-	//
-	// Reject a pending connector access request.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with POST /v1/connectors/{connectorID}/access-requests/{requestID}/reject (the `PostV1ConnectorsConnectorIDAccessRequestsRequestIDReject` operationId).
-	PostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectWithResponse(ctx context.Context, connectorID string, requestID string, reqEditors ...RequestEditorFn) (*PostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectResponse, error)
-
-	// PostV1ConnectorsConnectorIDPauseWithResponse Pause connector
-	//
-	// Pause a connector without deleting its configuration.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with POST /v1/connectors/{connectorID}/pause (the `PostV1ConnectorsConnectorIDPause` operationId).
-	PostV1ConnectorsConnectorIDPauseWithResponse(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*PostV1ConnectorsConnectorIDPauseResponse, error)
-
-	// GetV1ConnectorsConnectorIDPrincipalsWithResponse List connector principals
-	//
-	// List active principals associated with a connector.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /v1/connectors/{connectorID}/principals (the `GetV1ConnectorsConnectorIDPrincipals` operationId).
-	GetV1ConnectorsConnectorIDPrincipalsWithResponse(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*GetV1ConnectorsConnectorIDPrincipalsResponse, error)
-
-	// PostV1ConnectorsConnectorIDResumeWithResponse Resume connector
-	//
-	// Resume a paused connector.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with POST /v1/connectors/{connectorID}/resume (the `PostV1ConnectorsConnectorIDResume` operationId).
-	PostV1ConnectorsConnectorIDResumeWithResponse(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*PostV1ConnectorsConnectorIDResumeResponse, error)
-
-	// PostV1ConnectorsConnectorIDRotateWebhookWithResponse Rotate connector webhook
-	//
-	// Rotate the webhook credentials for a connector.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with POST /v1/connectors/{connectorID}/rotate-webhook (the `PostV1ConnectorsConnectorIDRotateWebhook` operationId).
-	PostV1ConnectorsConnectorIDRotateWebhookWithResponse(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*PostV1ConnectorsConnectorIDRotateWebhookResponse, error)
-
-	// PostV1ConnectorsConnectorIDVerifyWithResponse Verify connector
-	//
-	// Verify that a connector can reach its provider.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with POST /v1/connectors/{connectorID}/verify (the `PostV1ConnectorsConnectorIDVerify` operationId).
-	PostV1ConnectorsConnectorIDVerifyWithResponse(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*PostV1ConnectorsConnectorIDVerifyResponse, error)
+	PostV1ChatCompletionsWithResponse(ctx context.Context, params *PostV1ChatCompletionsParams, body PostV1ChatCompletionsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostV1ChatCompletionsResponse, error)
 
 	// PostV1EmbeddingsWithBodyWithResponse OpenAI-compatible embeddings
 	//
@@ -17876,7 +17339,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetVectorDatabasesWithResponse List vector databases
 	//
-	// Returns the vector databases owned by the authenticated account.
+	// Returns the vector databases owned by the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -17885,7 +17348,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostVectorDatabasesWithBodyWithResponse Create a vector database
 	//
-	// Creates a new vector database for the authenticated account.
+	// Creates a new vector database for the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -17894,7 +17357,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostVectorDatabasesWithResponse Create a vector database
 	//
-	// Creates a new vector database for the authenticated account.
+	// Creates a new vector database for the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -17903,7 +17366,7 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteVectorDatabaseWithResponse Delete a vector database
 	//
-	// Removes a vector database owned by the authenticated account.
+	// Removes a vector database owned by the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -17912,7 +17375,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetVectorDatabaseWithResponse Get a vector database
 	//
-	// Returns a single vector database owned by the authenticated account.
+	// Returns a single vector database owned by the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -17921,7 +17384,7 @@ type ClientWithResponsesInterface interface {
 
 	// PatchVectorDatabaseWithBodyWithResponse Update a vector database
 	//
-	// Updates the slug, name, description, or compatible embedding model of an existing vector database. Changing models requires identical vectors for the text test.
+	// Updates the slug, name, description, or compatible embedding model of an existing vector database. Changing models requires identical vectors for the text test. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -17930,7 +17393,7 @@ type ClientWithResponsesInterface interface {
 
 	// PatchVectorDatabaseWithResponse Update a vector database
 	//
-	// Updates the slug, name, description, or compatible embedding model of an existing vector database. Changing models requires identical vectors for the text test.
+	// Updates the slug, name, description, or compatible embedding model of an existing vector database. Changing models requires identical vectors for the text test. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -17939,16 +17402,55 @@ type ClientWithResponsesInterface interface {
 
 	// GetVectorDatabaseDocumentsWithResponse List documents in a vector database
 	//
-	// Returns documents stored in a vector database with optional pagination.
+	// Returns documents stored in a vector database with optional pagination. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/flexible-vector-databases/{databaseID}/documents (the `GetVectorDatabaseDocuments` operationId).
 	GetVectorDatabaseDocumentsWithResponse(ctx context.Context, databaseID string, params *GetVectorDatabaseDocumentsParams, reqEditors ...RequestEditorFn) (*GetVectorDatabaseDocumentsResponse, error)
 
+	// DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithResponse Delete an indexed document
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/flexible-vector-databases/{databaseID}/documents/{documentID} (the `DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID` operationId).
+	DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithResponse(ctx context.Context, databaseID string, documentID string, reqEditors ...RequestEditorFn) (*DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse, error)
+
+	// GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithResponse Read an indexed document
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/flexible-vector-databases/{databaseID}/documents/{documentID} (the `GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID` operationId).
+	GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithResponse(ctx context.Context, databaseID string, documentID string, reqEditors ...RequestEditorFn) (*GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse, error)
+
+	// PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithBodyWithResponse Create or replace an indexed document
+	//
+	// Replaces the complete document and recomputes its embedding. The path ID identifies the document.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/flexible-vector-databases/{databaseID}/documents/{documentID} (the `PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID` operationId).
+	PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithBodyWithResponse(ctx context.Context, databaseID string, documentID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse, error)
+
+	// PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithResponse Create or replace an indexed document
+	//
+	// Replaces the complete document and recomputes its embedding. The path ID identifies the document.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/flexible-vector-databases/{databaseID}/documents/{documentID} (the `PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID` operationId).
+	PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithResponse(ctx context.Context, databaseID string, documentID string, body PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDJSONRequestBody, reqEditors ...RequestEditorFn) (*PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse, error)
+
+	// DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksWithResponse Delete every chunk of a document
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/flexible-vector-databases/{databaseID}/documents/{documentID}/chunks (the `DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunks` operationId).
+	DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksWithResponse(ctx context.Context, databaseID string, documentID string, reqEditors ...RequestEditorFn) (*DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksResponse, error)
+
 	// PostVectorDatabaseIndexDirectWithBodyWithResponse Index documents directly
 	//
-	// Indexes documents into a vector database synchronously.
+	// Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -17957,7 +17459,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostVectorDatabaseIndexDirectWithResponse Index documents directly
 	//
-	// Indexes documents into a vector database synchronously.
+	// Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -17966,7 +17468,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostVectorDatabaseIndexJobsWithBodyWithResponse Enqueue an index job
 	//
-	// Enqueues documents for asynchronous indexing into a vector database.
+	// Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -17975,7 +17477,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostVectorDatabaseIndexJobsWithResponse Enqueue an index job
 	//
-	// Enqueues documents for asynchronous indexing into a vector database.
+	// Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -17984,7 +17486,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetVectorDatabaseIndexJobWithResponse Get an index job
 	//
-	// Returns the status of an asynchronous index job.
+	// Returns the status of an asynchronous index job. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -17993,7 +17495,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostVectorDatabaseRecommendWithBodyWithResponse Recommend documents
 	//
-	// Returns recommended documents for a recommend token.
+	// Returns recommended documents for a recommend token. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -18002,7 +17504,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostVectorDatabaseRecommendWithResponse Recommend documents
 	//
-	// Returns recommended documents for a recommend token.
+	// Returns recommended documents for a recommend token. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -18011,7 +17513,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostVectorDatabaseSearchWithBodyWithResponse Search a vector database
 	//
-	// Searches a vector database by query text and/or image URL.
+	// Searches a vector database by query text and/or image URL. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -18020,7 +17522,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostVectorDatabaseSearchWithResponse Search a vector database
 	//
-	// Searches a vector database by query text and/or image URL.
+	// Searches a vector database by query text and/or image URL. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -18029,7 +17531,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostVectorDatabaseViewElementWithBodyWithResponse View an element
 	//
-	// Records a view for a document and returns a recommend token.
+	// Records a view for a document and returns a recommend token. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -18038,7 +17540,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostVectorDatabaseViewElementWithResponse View an element
 	//
-	// Records a view for a document and returns a recommend token.
+	// Records a view for a document and returns a recommend token. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -18365,6 +17867,24 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/models/fixed (the `GetModelsFixed` operationId).
 	GetModelsFixedWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetModelsFixedResponse, error)
 
+	// PostV1MotionGenerationWithBodyWithResponse Generate skeletal motion with NVIDIA Kimodo
+	//
+	// Account-owned serving name or instance UUID. Provide a text prompt, Kimodo kinematic constraints, or both. Generates one SOMA-77 animation as BVH at 30 fps. Duration is 30 to 300 frames and defaults to 120. JSON requests are limited to 2 MiB.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/motions/generations (the `PostV1MotionGeneration` operationId).
+	PostV1MotionGenerationWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostV1MotionGenerationResponse, error)
+
+	// PostV1MotionGenerationWithResponse Generate skeletal motion with NVIDIA Kimodo
+	//
+	// Account-owned serving name or instance UUID. Provide a text prompt, Kimodo kinematic constraints, or both. Generates one SOMA-77 animation as BVH at 30 fps. Duration is 30 to 300 frames and defaults to 120. JSON requests are limited to 2 MiB.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/motions/generations (the `PostV1MotionGeneration` operationId).
+	PostV1MotionGenerationWithResponse(ctx context.Context, body PostV1MotionGenerationJSONRequestBody, reqEditors ...RequestEditorFn) (*PostV1MotionGenerationResponse, error)
+
 	// GetNotificationsWithResponse List notifications
 	//
 	// Returns notifications for the authenticated account, newest first.
@@ -18448,7 +17968,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetV1PublicEndpointsWithResponse List public serving endpoints
 	//
-	// Returns all publicly available model-serving endpoints and their token or audio-duration prices. No authentication required.
+	// Returns public model-serving endpoints, their prices and regions. Region is null if unspecified. No authentication required.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -18572,39 +18092,39 @@ type ClientWithResponsesInterface interface {
 
 	// PostV1ResponsesWithBodyWithResponse OpenAI-compatible Responses API
 	//
-	// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true.
+	// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/responses (the `PostV1Responses` operationId).
-	PostV1ResponsesWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostV1ResponsesResponse, error)
+	PostV1ResponsesWithBodyWithResponse(ctx context.Context, params *PostV1ResponsesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostV1ResponsesResponse, error)
 
 	// PostV1ResponsesWithResponse OpenAI-compatible Responses API
 	//
-	// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true.
+	// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/responses (the `PostV1Responses` operationId).
-	PostV1ResponsesWithResponse(ctx context.Context, body PostV1ResponsesJSONRequestBody, reqEditors ...RequestEditorFn) (*PostV1ResponsesResponse, error)
+	PostV1ResponsesWithResponse(ctx context.Context, params *PostV1ResponsesParams, body PostV1ResponsesJSONRequestBody, reqEditors ...RequestEditorFn) (*PostV1ResponsesResponse, error)
 
 	// PostV1ResponsesCompactWithBodyWithResponse Compact a Responses conversation
 	//
-	// Compresses a conversation history into a compact representation for context management. Accepts Bearer access tokens or API keys.
+	// Compresses a conversation history into a compact representation for context management. Accepts Bearer access tokens or API keys. User message content can include input_file parts with filename and base64 file_data.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/responses/compact (the `PostV1ResponsesCompact` operationId).
-	PostV1ResponsesCompactWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostV1ResponsesCompactResponse, error)
+	PostV1ResponsesCompactWithBodyWithResponse(ctx context.Context, params *PostV1ResponsesCompactParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostV1ResponsesCompactResponse, error)
 
 	// PostV1ResponsesCompactWithResponse Compact a Responses conversation
 	//
-	// Compresses a conversation history into a compact representation for context management. Accepts Bearer access tokens or API keys.
+	// Compresses a conversation history into a compact representation for context management. Accepts Bearer access tokens or API keys. User message content can include input_file parts with filename and base64 file_data.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/responses/compact (the `PostV1ResponsesCompact` operationId).
-	PostV1ResponsesCompactWithResponse(ctx context.Context, body PostV1ResponsesCompactJSONRequestBody, reqEditors ...RequestEditorFn) (*PostV1ResponsesCompactResponse, error)
+	PostV1ResponsesCompactWithResponse(ctx context.Context, params *PostV1ResponsesCompactParams, body PostV1ResponsesCompactJSONRequestBody, reqEditors ...RequestEditorFn) (*PostV1ResponsesCompactResponse, error)
 
 	// DeleteV1ResponsesSessionsWithResponse Delete all saved Responses conversations
 	//
@@ -19247,6 +18767,68 @@ func (r GetHealthResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetHealthResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetHealthServicesResponse200Headers the declared response headers of an HTTP 200 response for GetHealthServices
+type GetHealthServicesResponse200Headers struct {
+	CacheControl *string
+}
+
+// GetHealthServicesResponse503Headers the declared response headers of an HTTP 503 response for GetHealthServices
+type GetHealthServicesResponse503Headers struct {
+	CacheControl *string
+}
+
+type GetHealthServicesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ServiceHealthReport
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ServiceHealthReport
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetHealthServicesResponse200Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *GetHealthServicesResponse503Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetHealthServicesResponse) GetJSON200() *ServiceHealthReport {
+	return r.JSON200
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetHealthServicesResponse) GetJSON503() *ServiceHealthReport {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetHealthServicesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetHealthServicesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetHealthServicesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetHealthServicesResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -20219,6 +19801,192 @@ func (r PostApiKeysResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PostApiKeysResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteApiKeysKeyIDResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeleteApiKeysKeyIDResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteApiKeysKeyIDResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteApiKeysKeyIDResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteApiKeysKeyIDResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteApiKeysKeyIDResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteApiKeysKeyIDResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteApiKeysKeyIDResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteApiKeysKeyIDResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PatchApiKeysKeyIDResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PatchApiKeysKeyIDResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PatchApiKeysKeyIDResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PatchApiKeysKeyIDResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PatchApiKeysKeyIDResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r PatchApiKeysKeyIDResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PatchApiKeysKeyIDResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PatchApiKeysKeyIDResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PatchApiKeysKeyIDResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PostApiKeysKeyIDReactivateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PostApiKeysKeyIDReactivateResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PostApiKeysKeyIDReactivateResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PostApiKeysKeyIDReactivateResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PostApiKeysKeyIDReactivateResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r PostApiKeysKeyIDReactivateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostApiKeysKeyIDReactivateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostApiKeysKeyIDReactivateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostApiKeysKeyIDReactivateResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -22532,312 +22300,6 @@ func (r GetAuthVerifyEmailResponse) ContentType() string {
 	return ""
 }
 
-type GetV1AutomationsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r GetV1AutomationsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetV1AutomationsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetV1AutomationsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetV1AutomationsResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type PostV1AutomationsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r PostV1AutomationsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r PostV1AutomationsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PostV1AutomationsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostV1AutomationsResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetV1AutomationsTypesResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r GetV1AutomationsTypesResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetV1AutomationsTypesResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetV1AutomationsTypesResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetV1AutomationsTypesResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type DeleteV1AutomationsAutomationIDResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r DeleteV1AutomationsAutomationIDResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r DeleteV1AutomationsAutomationIDResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DeleteV1AutomationsAutomationIDResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r DeleteV1AutomationsAutomationIDResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetV1AutomationsAutomationIDResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r GetV1AutomationsAutomationIDResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetV1AutomationsAutomationIDResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetV1AutomationsAutomationIDResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetV1AutomationsAutomationIDResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type PatchV1AutomationsAutomationIDResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r PatchV1AutomationsAutomationIDResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r PatchV1AutomationsAutomationIDResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PatchV1AutomationsAutomationIDResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PatchV1AutomationsAutomationIDResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type PostV1AutomationsAutomationIDPauseResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r PostV1AutomationsAutomationIDPauseResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r PostV1AutomationsAutomationIDPauseResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PostV1AutomationsAutomationIDPauseResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostV1AutomationsAutomationIDPauseResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type PostV1AutomationsAutomationIDResumeResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r PostV1AutomationsAutomationIDResumeResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r PostV1AutomationsAutomationIDResumeResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PostV1AutomationsAutomationIDResumeResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostV1AutomationsAutomationIDResumeResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type PostV1AutomationsAutomationIDValidateResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r PostV1AutomationsAutomationIDValidateResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r PostV1AutomationsAutomationIDValidateResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PostV1AutomationsAutomationIDValidateResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostV1AutomationsAutomationIDValidateResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type GetBillingBalanceResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -23666,6 +23128,359 @@ func (r CancelV1BiomolecularJobResponse) ContentType() string {
 	return ""
 }
 
+type ListCellGemmaAssayGenesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CellGemmaAssayGenes
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListCellGemmaAssayGenesResponse) GetJSON200() *CellGemmaAssayGenes {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListCellGemmaAssayGenesResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListCellGemmaAssayGenesResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListCellGemmaAssayGenesResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListCellGemmaAssayGenesResponse) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListCellGemmaAssayGenesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListCellGemmaAssayGenesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListCellGemmaAssayGenesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListCellGemmaAssayGenesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PredictCellGemmaAssayResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CellgemmaPrediction
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON413 the response for an HTTP 413 `application/json` response
+	JSON413 *ErrorResponse
+	// JSON415 the response for an HTTP 415 `application/json` response
+	JSON415 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+	// JSON504 the response for an HTTP 504 `application/json` response
+	JSON504 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PredictCellGemmaAssayResponse) GetJSON200() *CellgemmaPrediction {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PredictCellGemmaAssayResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PredictCellGemmaAssayResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PredictCellGemmaAssayResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PredictCellGemmaAssayResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON413 returns the response for an HTTP 413 `application/json` response
+func (r PredictCellGemmaAssayResponse) GetJSON413() *ErrorResponse {
+	return r.JSON413
+}
+
+// GetJSON415 returns the response for an HTTP 415 `application/json` response
+func (r PredictCellGemmaAssayResponse) GetJSON415() *ErrorResponse {
+	return r.JSON415
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r PredictCellGemmaAssayResponse) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PredictCellGemmaAssayResponse) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PredictCellGemmaAssayResponse) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetJSON504 returns the response for an HTTP 504 `application/json` response
+func (r PredictCellGemmaAssayResponse) GetJSON504() *ErrorResponse {
+	return r.JSON504
+}
+
+// GetBody returns the raw response body bytes
+func (r PredictCellGemmaAssayResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PredictCellGemmaAssayResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PredictCellGemmaAssayResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PredictCellGemmaAssayResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListCellGemmaPresetsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CellgemmaCatalog
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListCellGemmaPresetsResponse) GetJSON200() *CellgemmaCatalog {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListCellGemmaPresetsResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListCellGemmaPresetsResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListCellGemmaPresetsResponse) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListCellGemmaPresetsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListCellGemmaPresetsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListCellGemmaPresetsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListCellGemmaPresetsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PredictCellGemmaPresetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CellgemmaPrediction
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON413 the response for an HTTP 413 `application/json` response
+	JSON413 *ErrorResponse
+	// JSON415 the response for an HTTP 415 `application/json` response
+	JSON415 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+	// JSON504 the response for an HTTP 504 `application/json` response
+	JSON504 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PredictCellGemmaPresetResponse) GetJSON200() *CellgemmaPrediction {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PredictCellGemmaPresetResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PredictCellGemmaPresetResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PredictCellGemmaPresetResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PredictCellGemmaPresetResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON413 returns the response for an HTTP 413 `application/json` response
+func (r PredictCellGemmaPresetResponse) GetJSON413() *ErrorResponse {
+	return r.JSON413
+}
+
+// GetJSON415 returns the response for an HTTP 415 `application/json` response
+func (r PredictCellGemmaPresetResponse) GetJSON415() *ErrorResponse {
+	return r.JSON415
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r PredictCellGemmaPresetResponse) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PredictCellGemmaPresetResponse) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PredictCellGemmaPresetResponse) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetJSON504 returns the response for an HTTP 504 `application/json` response
+func (r PredictCellGemmaPresetResponse) GetJSON504() *ErrorResponse {
+	return r.JSON504
+}
+
+// GetBody returns the raw response body bytes
+func (r PredictCellGemmaPresetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PredictCellGemmaPresetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PredictCellGemmaPresetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PredictCellGemmaPresetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type PostV1ChatCompletionsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -23677,8 +23492,18 @@ type PostV1ChatCompletionsResponse struct {
 	JSON401 *ErrorResponse
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *map[string]interface{}
+	// JSON413 the response for an HTTP 413 `application/json` response
+	JSON413 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
 	// JSON502 the response for an HTTP 502 `application/json` response
 	JSON502 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+	// JSON504 the response for an HTTP 504 `application/json` response
+	JSON504 *ErrorResponse
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -23701,9 +23526,34 @@ func (r PostV1ChatCompletionsResponse) GetJSON403() *map[string]interface{} {
 	return r.JSON403
 }
 
+// GetJSON413 returns the response for an HTTP 413 `application/json` response
+func (r PostV1ChatCompletionsResponse) GetJSON413() *ErrorResponse {
+	return r.JSON413
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r PostV1ChatCompletionsResponse) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PostV1ChatCompletionsResponse) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
 // GetJSON502 returns the response for an HTTP 502 `application/json` response
 func (r PostV1ChatCompletionsResponse) GetJSON502() *ErrorResponse {
 	return r.JSON502
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PostV1ChatCompletionsResponse) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetJSON504 returns the response for an HTTP 504 `application/json` response
+func (r PostV1ChatCompletionsResponse) GetJSON504() *ErrorResponse {
+	return r.JSON504
 }
 
 // GetBody returns the raw response body bytes
@@ -23729,482 +23579,6 @@ func (r PostV1ChatCompletionsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PostV1ChatCompletionsResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetV1ConnectorsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r GetV1ConnectorsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetV1ConnectorsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetV1ConnectorsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetV1ConnectorsResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type PostV1ConnectorsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r PostV1ConnectorsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r PostV1ConnectorsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PostV1ConnectorsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostV1ConnectorsResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetV1ConnectorsTypesResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r GetV1ConnectorsTypesResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetV1ConnectorsTypesResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetV1ConnectorsTypesResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetV1ConnectorsTypesResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type DeleteV1ConnectorsConnectorIDResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r DeleteV1ConnectorsConnectorIDResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r DeleteV1ConnectorsConnectorIDResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DeleteV1ConnectorsConnectorIDResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r DeleteV1ConnectorsConnectorIDResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetV1ConnectorsConnectorIDResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r GetV1ConnectorsConnectorIDResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetV1ConnectorsConnectorIDResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetV1ConnectorsConnectorIDResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetV1ConnectorsConnectorIDResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type PatchV1ConnectorsConnectorIDResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r PatchV1ConnectorsConnectorIDResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r PatchV1ConnectorsConnectorIDResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PatchV1ConnectorsConnectorIDResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PatchV1ConnectorsConnectorIDResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetV1ConnectorsConnectorIDAccessRequestsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r GetV1ConnectorsConnectorIDAccessRequestsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetV1ConnectorsConnectorIDAccessRequestsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetV1ConnectorsConnectorIDAccessRequestsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetV1ConnectorsConnectorIDAccessRequestsResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type PostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r PostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r PostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type PostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r PostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r PostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type PostV1ConnectorsConnectorIDPauseResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r PostV1ConnectorsConnectorIDPauseResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r PostV1ConnectorsConnectorIDPauseResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PostV1ConnectorsConnectorIDPauseResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostV1ConnectorsConnectorIDPauseResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetV1ConnectorsConnectorIDPrincipalsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r GetV1ConnectorsConnectorIDPrincipalsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetV1ConnectorsConnectorIDPrincipalsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetV1ConnectorsConnectorIDPrincipalsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetV1ConnectorsConnectorIDPrincipalsResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type PostV1ConnectorsConnectorIDResumeResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r PostV1ConnectorsConnectorIDResumeResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r PostV1ConnectorsConnectorIDResumeResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PostV1ConnectorsConnectorIDResumeResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostV1ConnectorsConnectorIDResumeResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type PostV1ConnectorsConnectorIDRotateWebhookResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r PostV1ConnectorsConnectorIDRotateWebhookResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r PostV1ConnectorsConnectorIDRotateWebhookResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PostV1ConnectorsConnectorIDRotateWebhookResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostV1ConnectorsConnectorIDRotateWebhookResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type PostV1ConnectorsConnectorIDVerifyResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-}
-
-// GetBody returns the raw response body bytes
-func (r PostV1ConnectorsConnectorIDVerifyResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r PostV1ConnectorsConnectorIDVerifyResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PostV1ConnectorsConnectorIDVerifyResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostV1ConnectorsConnectorIDVerifyResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -25453,6 +24827,184 @@ func (r GetVectorDatabaseDocumentsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetVectorDatabaseDocumentsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ListedDocumentResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse) GetJSON200() *ListedDocumentResponse {
+	return r.JSON200
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]int32
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse) GetJSON200() *map[string]int32 {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetBody returns the raw response body bytes
+func (r PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -27789,6 +27341,110 @@ func (r GetModelsFixedResponse) ContentType() string {
 	return ""
 }
 
+type PostV1MotionGenerationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ExecutionMotionGenerationResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON413 the response for an HTTP 413 `application/json` response
+	JSON413 *ErrorResponse
+	// JSON415 the response for an HTTP 415 `application/json` response
+	JSON415 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+	// JSON504 the response for an HTTP 504 `application/json` response
+	JSON504 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PostV1MotionGenerationResponse) GetJSON200() *ExecutionMotionGenerationResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PostV1MotionGenerationResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PostV1MotionGenerationResponse) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PostV1MotionGenerationResponse) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PostV1MotionGenerationResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON413 returns the response for an HTTP 413 `application/json` response
+func (r PostV1MotionGenerationResponse) GetJSON413() *ErrorResponse {
+	return r.JSON413
+}
+
+// GetJSON415 returns the response for an HTTP 415 `application/json` response
+func (r PostV1MotionGenerationResponse) GetJSON415() *ErrorResponse {
+	return r.JSON415
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PostV1MotionGenerationResponse) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PostV1MotionGenerationResponse) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetJSON504 returns the response for an HTTP 504 `application/json` response
+func (r PostV1MotionGenerationResponse) GetJSON504() *ErrorResponse {
+	return r.JSON504
+}
+
+// GetBody returns the raw response body bytes
+func (r PostV1MotionGenerationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostV1MotionGenerationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostV1MotionGenerationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostV1MotionGenerationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetNotificationsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -29009,8 +28665,18 @@ type PostV1ResponsesResponse struct {
 	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON413 the response for an HTTP 413 `application/json` response
+	JSON413 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
 	// JSON502 the response for an HTTP 502 `application/json` response
 	JSON502 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+	// JSON504 the response for an HTTP 504 `application/json` response
+	JSON504 *ErrorResponse
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -29028,9 +28694,34 @@ func (r PostV1ResponsesResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
 }
 
+// GetJSON413 returns the response for an HTTP 413 `application/json` response
+func (r PostV1ResponsesResponse) GetJSON413() *ErrorResponse {
+	return r.JSON413
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r PostV1ResponsesResponse) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PostV1ResponsesResponse) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
 // GetJSON502 returns the response for an HTTP 502 `application/json` response
 func (r PostV1ResponsesResponse) GetJSON502() *ErrorResponse {
 	return r.JSON502
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PostV1ResponsesResponse) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetJSON504 returns the response for an HTTP 504 `application/json` response
+func (r PostV1ResponsesResponse) GetJSON504() *ErrorResponse {
+	return r.JSON504
 }
 
 // GetBody returns the raw response body bytes
@@ -29071,8 +28762,18 @@ type PostV1ResponsesCompactResponse struct {
 	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON413 the response for an HTTP 413 `application/json` response
+	JSON413 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
 	// JSON502 the response for an HTTP 502 `application/json` response
 	JSON502 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+	// JSON504 the response for an HTTP 504 `application/json` response
+	JSON504 *ErrorResponse
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -29090,9 +28791,34 @@ func (r PostV1ResponsesCompactResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
 }
 
+// GetJSON413 returns the response for an HTTP 413 `application/json` response
+func (r PostV1ResponsesCompactResponse) GetJSON413() *ErrorResponse {
+	return r.JSON413
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r PostV1ResponsesCompactResponse) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PostV1ResponsesCompactResponse) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
 // GetJSON502 returns the response for an HTTP 502 `application/json` response
 func (r PostV1ResponsesCompactResponse) GetJSON502() *ErrorResponse {
 	return r.JSON502
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PostV1ResponsesCompactResponse) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetJSON504 returns the response for an HTTP 504 `application/json` response
+func (r PostV1ResponsesCompactResponse) GetJSON504() *ErrorResponse {
+	return r.JSON504
 }
 
 // GetBody returns the raw response body bytes
@@ -31997,6 +31723,21 @@ func (c *ClientWithResponses) GetHealthWithResponse(ctx context.Context, reqEdit
 	return ParseGetHealthResponse(rsp)
 }
 
+// GetHealthServicesWithResponse Microservice health
+//
+// Public health snapshot of platform services and their basic infrastructure dependencies. No token, browser session or account lookup is required. Uses existing internal service credentials and parallel standard gRPC Health/List calls with 1.5 second service deadlines and a two second overall deadline. Partial results remain available when a service fails. The ordinary public IP rate limit applies.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /health/services (the `GetHealthServices` operationId).
+func (c *ClientWithResponses) GetHealthServicesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetHealthServicesResponse, error) {
+	rsp, err := c.GetHealthServices(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetHealthServicesResponse(rsp)
+}
+
 // PostRuntimeNotifyCrashWithBodyWithResponse Report a runtime pod crash
 //
 // Handles crash notifications from runtime pods. The request must include a valid runtime JWT in the Authorization header (not a user Bearer token).
@@ -32327,19 +32068,90 @@ func (c *ClientWithResponses) GetApiKeysWithResponse(ctx context.Context, reqEdi
 	return ParseGetApiKeysResponse(rsp)
 }
 
-// PostApiKeysWithResponse Create an API key for the selected account
+// PostApiKeysWithBodyWithResponse Create an API key for the selected account
 //
 // Issues a new API key for the active account context and returns the plaintext key once.
 //
-// Returns a wrapper object for the known response body format(s).
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /v1/api-keys (the `PostApiKeys` operationId).
-func (c *ClientWithResponses) PostApiKeysWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PostApiKeysResponse, error) {
-	rsp, err := c.PostApiKeys(ctx, reqEditors...)
+func (c *ClientWithResponses) PostApiKeysWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostApiKeysResponse, error) {
+	rsp, err := c.PostApiKeysWithBody(ctx, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParsePostApiKeysResponse(rsp)
+}
+
+// PostApiKeysWithResponse Create an API key for the selected account
+//
+// Issues a new API key for the active account context and returns the plaintext key once.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/api-keys (the `PostApiKeys` operationId).
+func (c *ClientWithResponses) PostApiKeysWithResponse(ctx context.Context, body PostApiKeysJSONRequestBody, reqEditors ...RequestEditorFn) (*PostApiKeysResponse, error) {
+	rsp, err := c.PostApiKeys(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostApiKeysResponse(rsp)
+}
+
+// DeleteApiKeysKeyIDWithResponse Permanently delete an account API key
+//
+// Deletes the key and immediately prevents further authentication.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/api-keys/{keyID} (the `DeleteApiKeysKeyID` operationId).
+func (c *ClientWithResponses) DeleteApiKeysKeyIDWithResponse(ctx context.Context, keyID string, reqEditors ...RequestEditorFn) (*DeleteApiKeysKeyIDResponse, error) {
+	rsp, err := c.DeleteApiKeysKeyID(ctx, keyID, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteApiKeysKeyIDResponse(rsp)
+}
+
+// PatchApiKeysKeyIDWithBodyWithResponse Update an account API key description
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/api-keys/{keyID} (the `PatchApiKeysKeyID` operationId).
+func (c *ClientWithResponses) PatchApiKeysKeyIDWithBodyWithResponse(ctx context.Context, keyID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchApiKeysKeyIDResponse, error) {
+	rsp, err := c.PatchApiKeysKeyIDWithBody(ctx, keyID, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePatchApiKeysKeyIDResponse(rsp)
+}
+
+// PatchApiKeysKeyIDWithResponse Update an account API key description
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/api-keys/{keyID} (the `PatchApiKeysKeyID` operationId).
+func (c *ClientWithResponses) PatchApiKeysKeyIDWithResponse(ctx context.Context, keyID string, body PatchApiKeysKeyIDJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchApiKeysKeyIDResponse, error) {
+	rsp, err := c.PatchApiKeysKeyID(ctx, keyID, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePatchApiKeysKeyIDResponse(rsp)
+}
+
+// PostApiKeysKeyIDReactivateWithResponse Reactivate a revoked account API key
+//
+// Re-enables the existing secret for a revoked key in the active account.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/api-keys/{keyID}/reactivate (the `PostApiKeysKeyIDReactivate` operationId).
+func (c *ClientWithResponses) PostApiKeysKeyIDReactivateWithResponse(ctx context.Context, keyID string, reqEditors ...RequestEditorFn) (*PostApiKeysKeyIDReactivateResponse, error) {
+	rsp, err := c.PostApiKeysKeyIDReactivate(ctx, keyID, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostApiKeysKeyIDReactivateResponse(rsp)
 }
 
 // PostApiKeysKeyIDRevokeWithResponse Revoke an API key
@@ -33167,171 +32979,6 @@ func (c *ClientWithResponses) GetAuthVerifyEmailWithResponse(ctx context.Context
 	return ParseGetAuthVerifyEmailResponse(rsp)
 }
 
-// GetV1AutomationsWithResponse List automations
-//
-// List automations belonging to the current account.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /v1/automations (the `GetV1Automations` operationId).
-func (c *ClientWithResponses) GetV1AutomationsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetV1AutomationsResponse, error) {
-	rsp, err := c.GetV1Automations(ctx, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetV1AutomationsResponse(rsp)
-}
-
-// PostV1AutomationsWithBodyWithResponse Create automation
-//
-// Create an account-scoped automation connecting input, processor, and output resources.
-//
-// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with POST /v1/automations (the `PostV1Automations` operationId).
-func (c *ClientWithResponses) PostV1AutomationsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostV1AutomationsResponse, error) {
-	rsp, err := c.PostV1AutomationsWithBody(ctx, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePostV1AutomationsResponse(rsp)
-}
-
-// PostV1AutomationsWithResponse Create automation
-//
-// Create an account-scoped automation connecting input, processor, and output resources.
-//
-// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with POST /v1/automations (the `PostV1Automations` operationId).
-func (c *ClientWithResponses) PostV1AutomationsWithResponse(ctx context.Context, body PostV1AutomationsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostV1AutomationsResponse, error) {
-	rsp, err := c.PostV1Automations(ctx, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePostV1AutomationsResponse(rsp)
-}
-
-// GetV1AutomationsTypesWithResponse List automation types
-//
-// List automation processor types supported by the platform.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /v1/automations/types (the `GetV1AutomationsTypes` operationId).
-func (c *ClientWithResponses) GetV1AutomationsTypesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetV1AutomationsTypesResponse, error) {
-	rsp, err := c.GetV1AutomationsTypes(ctx, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetV1AutomationsTypesResponse(rsp)
-}
-
-// DeleteV1AutomationsAutomationIDWithResponse Delete automation
-//
-// Delete an account-scoped automation.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with DELETE /v1/automations/{automationID} (the `DeleteV1AutomationsAutomationID` operationId).
-func (c *ClientWithResponses) DeleteV1AutomationsAutomationIDWithResponse(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*DeleteV1AutomationsAutomationIDResponse, error) {
-	rsp, err := c.DeleteV1AutomationsAutomationID(ctx, automationID, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDeleteV1AutomationsAutomationIDResponse(rsp)
-}
-
-// GetV1AutomationsAutomationIDWithResponse Get automation
-//
-// Get an account-scoped automation by ID.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /v1/automations/{automationID} (the `GetV1AutomationsAutomationID` operationId).
-func (c *ClientWithResponses) GetV1AutomationsAutomationIDWithResponse(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*GetV1AutomationsAutomationIDResponse, error) {
-	rsp, err := c.GetV1AutomationsAutomationID(ctx, automationID, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetV1AutomationsAutomationIDResponse(rsp)
-}
-
-// PatchV1AutomationsAutomationIDWithBodyWithResponse Update automation
-//
-// Update an account-scoped automation.
-//
-// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with PATCH /v1/automations/{automationID} (the `PatchV1AutomationsAutomationID` operationId).
-func (c *ClientWithResponses) PatchV1AutomationsAutomationIDWithBodyWithResponse(ctx context.Context, automationID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchV1AutomationsAutomationIDResponse, error) {
-	rsp, err := c.PatchV1AutomationsAutomationIDWithBody(ctx, automationID, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePatchV1AutomationsAutomationIDResponse(rsp)
-}
-
-// PatchV1AutomationsAutomationIDWithResponse Update automation
-//
-// Update an account-scoped automation.
-//
-// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with PATCH /v1/automations/{automationID} (the `PatchV1AutomationsAutomationID` operationId).
-func (c *ClientWithResponses) PatchV1AutomationsAutomationIDWithResponse(ctx context.Context, automationID string, body PatchV1AutomationsAutomationIDJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchV1AutomationsAutomationIDResponse, error) {
-	rsp, err := c.PatchV1AutomationsAutomationID(ctx, automationID, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePatchV1AutomationsAutomationIDResponse(rsp)
-}
-
-// PostV1AutomationsAutomationIDPauseWithResponse Pause automation
-//
-// Pause an active automation.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with POST /v1/automations/{automationID}/pause (the `PostV1AutomationsAutomationIDPause` operationId).
-func (c *ClientWithResponses) PostV1AutomationsAutomationIDPauseWithResponse(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*PostV1AutomationsAutomationIDPauseResponse, error) {
-	rsp, err := c.PostV1AutomationsAutomationIDPause(ctx, automationID, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePostV1AutomationsAutomationIDPauseResponse(rsp)
-}
-
-// PostV1AutomationsAutomationIDResumeWithResponse Resume automation
-//
-// Resume a paused automation.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with POST /v1/automations/{automationID}/resume (the `PostV1AutomationsAutomationIDResume` operationId).
-func (c *ClientWithResponses) PostV1AutomationsAutomationIDResumeWithResponse(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*PostV1AutomationsAutomationIDResumeResponse, error) {
-	rsp, err := c.PostV1AutomationsAutomationIDResume(ctx, automationID, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePostV1AutomationsAutomationIDResumeResponse(rsp)
-}
-
-// PostV1AutomationsAutomationIDValidateWithResponse Validate automation
-//
-// Validate an automation's connector and processor configuration.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with POST /v1/automations/{automationID}/validate (the `PostV1AutomationsAutomationIDValidate` operationId).
-func (c *ClientWithResponses) PostV1AutomationsAutomationIDValidateWithResponse(ctx context.Context, automationID string, reqEditors ...RequestEditorFn) (*PostV1AutomationsAutomationIDValidateResponse, error) {
-	rsp, err := c.PostV1AutomationsAutomationIDValidate(ctx, automationID, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePostV1AutomationsAutomationIDValidateResponse(rsp)
-}
-
 // GetBillingBalanceWithResponse Get the current account balance
 //
 // Returns the billing balance of the authenticated account.
@@ -33549,15 +33196,103 @@ func (c *ClientWithResponses) CancelV1BiomolecularJobWithResponse(ctx context.Co
 	return ParseCancelV1BiomolecularJobResponse(rsp)
 }
 
+// ListCellGemmaAssayGenesWithResponse List the gene symbols for a CellGemma assay
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/cellgemma/assays/{assay}/genes (the `ListCellGemmaAssayGenes` operationId).
+func (c *ClientWithResponses) ListCellGemmaAssayGenesWithResponse(ctx context.Context, assay string, reqEditors ...RequestEditorFn) (*ListCellGemmaAssayGenesResponse, error) {
+	rsp, err := c.ListCellGemmaAssayGenes(ctx, assay, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListCellGemmaAssayGenesResponse(rsp)
+}
+
+// PredictCellGemmaAssayWithBodyWithResponse Predict a CellGemma response with a published assay decoder
+//
+// Uses a public control ID or a submitted normalized expression profile and the selected assay's chemical, genetic, cytokine or clinical perturbations. Chemical prompts use a fixed 0.5 µM reference condition. Optional outputs include the full profile and expression for up to 20 target genes.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/cellgemma/predictions (the `PredictCellGemmaAssay` operationId).
+func (c *ClientWithResponses) PredictCellGemmaAssayWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PredictCellGemmaAssayResponse, error) {
+	rsp, err := c.PredictCellGemmaAssayWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePredictCellGemmaAssayResponse(rsp)
+}
+
+// PredictCellGemmaAssayWithResponse Predict a CellGemma response with a published assay decoder
+//
+// Uses a public control ID or a submitted normalized expression profile and the selected assay's chemical, genetic, cytokine or clinical perturbations. Chemical prompts use a fixed 0.5 µM reference condition. Optional outputs include the full profile and expression for up to 20 target genes.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/cellgemma/predictions (the `PredictCellGemmaAssay` operationId).
+func (c *ClientWithResponses) PredictCellGemmaAssayWithResponse(ctx context.Context, body PredictCellGemmaAssayJSONRequestBody, reqEditors ...RequestEditorFn) (*PredictCellGemmaAssayResponse, error) {
+	rsp, err := c.PredictCellGemmaAssay(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePredictCellGemmaAssayResponse(rsp)
+}
+
+// ListCellGemmaPresetsWithResponse List the published CellGemma playground examples
+//
+// Includes the CellGemma deployments available to the authenticated account, supported assay decoders and public controls, and published examples.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/cellgemma/presets (the `ListCellGemmaPresets` operationId).
+func (c *ClientWithResponses) ListCellGemmaPresetsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListCellGemmaPresetsResponse, error) {
+	rsp, err := c.ListCellGemmaPresets(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListCellGemmaPresetsResponse(rsp)
+}
+
+// PredictCellGemmaPresetWithBodyWithResponse Predict the response to a CellGemma perturbation
+//
+// Runs a published A549 chemical example, a custom A549 substance, or a published K562 genetic example on the selected CellGemma vLLM deployment. Custom substances use the reserved preset "custom" with name and smiles. The concentration defaults to 0.5 µM. Each prediction returns up to 24 featured genes. Set include_profile to true for the full expression profile. Supply up to 20 target_genes for expression at specific genes.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/cellgemma/presets/{preset}/predictions (the `PredictCellGemmaPreset` operationId).
+func (c *ClientWithResponses) PredictCellGemmaPresetWithBodyWithResponse(ctx context.Context, preset string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PredictCellGemmaPresetResponse, error) {
+	rsp, err := c.PredictCellGemmaPresetWithBody(ctx, preset, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePredictCellGemmaPresetResponse(rsp)
+}
+
+// PredictCellGemmaPresetWithResponse Predict the response to a CellGemma perturbation
+//
+// Runs a published A549 chemical example, a custom A549 substance, or a published K562 genetic example on the selected CellGemma vLLM deployment. Custom substances use the reserved preset "custom" with name and smiles. The concentration defaults to 0.5 µM. Each prediction returns up to 24 featured genes. Set include_profile to true for the full expression profile. Supply up to 20 target_genes for expression at specific genes.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/cellgemma/presets/{preset}/predictions (the `PredictCellGemmaPreset` operationId).
+func (c *ClientWithResponses) PredictCellGemmaPresetWithResponse(ctx context.Context, preset string, body PredictCellGemmaPresetJSONRequestBody, reqEditors ...RequestEditorFn) (*PredictCellGemmaPresetResponse, error) {
+	rsp, err := c.PredictCellGemmaPreset(ctx, preset, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePredictCellGemmaPresetResponse(rsp)
+}
+
 // PostV1ChatCompletionsWithBodyWithResponse OpenAI-compatible chat completions
 //
-// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true.
+// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /v1/chat/completions (the `PostV1ChatCompletions` operationId).
-func (c *ClientWithResponses) PostV1ChatCompletionsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostV1ChatCompletionsResponse, error) {
-	rsp, err := c.PostV1ChatCompletionsWithBody(ctx, contentType, body, reqEditors...)
+func (c *ClientWithResponses) PostV1ChatCompletionsWithBodyWithResponse(ctx context.Context, params *PostV1ChatCompletionsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostV1ChatCompletionsResponse, error) {
+	rsp, err := c.PostV1ChatCompletionsWithBody(ctx, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -33566,257 +33301,17 @@ func (c *ClientWithResponses) PostV1ChatCompletionsWithBodyWithResponse(ctx cont
 
 // PostV1ChatCompletionsWithResponse OpenAI-compatible chat completions
 //
-// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true.
+// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /v1/chat/completions (the `PostV1ChatCompletions` operationId).
-func (c *ClientWithResponses) PostV1ChatCompletionsWithResponse(ctx context.Context, body PostV1ChatCompletionsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostV1ChatCompletionsResponse, error) {
-	rsp, err := c.PostV1ChatCompletions(ctx, body, reqEditors...)
+func (c *ClientWithResponses) PostV1ChatCompletionsWithResponse(ctx context.Context, params *PostV1ChatCompletionsParams, body PostV1ChatCompletionsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostV1ChatCompletionsResponse, error) {
+	rsp, err := c.PostV1ChatCompletions(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParsePostV1ChatCompletionsResponse(rsp)
-}
-
-// GetV1ConnectorsWithResponse List connectors
-//
-// List connectors belonging to the current account.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /v1/connectors (the `GetV1Connectors` operationId).
-func (c *ClientWithResponses) GetV1ConnectorsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetV1ConnectorsResponse, error) {
-	rsp, err := c.GetV1Connectors(ctx, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetV1ConnectorsResponse(rsp)
-}
-
-// PostV1ConnectorsWithBodyWithResponse Create connector
-//
-// Create an account-scoped connector.
-//
-// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with POST /v1/connectors (the `PostV1Connectors` operationId).
-func (c *ClientWithResponses) PostV1ConnectorsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostV1ConnectorsResponse, error) {
-	rsp, err := c.PostV1ConnectorsWithBody(ctx, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePostV1ConnectorsResponse(rsp)
-}
-
-// PostV1ConnectorsWithResponse Create connector
-//
-// Create an account-scoped connector.
-//
-// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with POST /v1/connectors (the `PostV1Connectors` operationId).
-func (c *ClientWithResponses) PostV1ConnectorsWithResponse(ctx context.Context, body PostV1ConnectorsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostV1ConnectorsResponse, error) {
-	rsp, err := c.PostV1Connectors(ctx, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePostV1ConnectorsResponse(rsp)
-}
-
-// GetV1ConnectorsTypesWithResponse List connector types
-//
-// List connector types supported by the platform.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /v1/connectors/types (the `GetV1ConnectorsTypes` operationId).
-func (c *ClientWithResponses) GetV1ConnectorsTypesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetV1ConnectorsTypesResponse, error) {
-	rsp, err := c.GetV1ConnectorsTypes(ctx, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetV1ConnectorsTypesResponse(rsp)
-}
-
-// DeleteV1ConnectorsConnectorIDWithResponse Delete connector
-//
-// Delete an account-scoped connector.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with DELETE /v1/connectors/{connectorID} (the `DeleteV1ConnectorsConnectorID` operationId).
-func (c *ClientWithResponses) DeleteV1ConnectorsConnectorIDWithResponse(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*DeleteV1ConnectorsConnectorIDResponse, error) {
-	rsp, err := c.DeleteV1ConnectorsConnectorID(ctx, connectorID, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDeleteV1ConnectorsConnectorIDResponse(rsp)
-}
-
-// GetV1ConnectorsConnectorIDWithResponse Get connector
-//
-// Get an account-scoped connector by ID.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /v1/connectors/{connectorID} (the `GetV1ConnectorsConnectorID` operationId).
-func (c *ClientWithResponses) GetV1ConnectorsConnectorIDWithResponse(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*GetV1ConnectorsConnectorIDResponse, error) {
-	rsp, err := c.GetV1ConnectorsConnectorID(ctx, connectorID, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetV1ConnectorsConnectorIDResponse(rsp)
-}
-
-// PatchV1ConnectorsConnectorIDWithBodyWithResponse Update connector
-//
-// Update an account-scoped connector configuration.
-//
-// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with PATCH /v1/connectors/{connectorID} (the `PatchV1ConnectorsConnectorID` operationId).
-func (c *ClientWithResponses) PatchV1ConnectorsConnectorIDWithBodyWithResponse(ctx context.Context, connectorID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchV1ConnectorsConnectorIDResponse, error) {
-	rsp, err := c.PatchV1ConnectorsConnectorIDWithBody(ctx, connectorID, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePatchV1ConnectorsConnectorIDResponse(rsp)
-}
-
-// PatchV1ConnectorsConnectorIDWithResponse Update connector
-//
-// Update an account-scoped connector configuration.
-//
-// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with PATCH /v1/connectors/{connectorID} (the `PatchV1ConnectorsConnectorID` operationId).
-func (c *ClientWithResponses) PatchV1ConnectorsConnectorIDWithResponse(ctx context.Context, connectorID string, body PatchV1ConnectorsConnectorIDJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchV1ConnectorsConnectorIDResponse, error) {
-	rsp, err := c.PatchV1ConnectorsConnectorID(ctx, connectorID, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePatchV1ConnectorsConnectorIDResponse(rsp)
-}
-
-// GetV1ConnectorsConnectorIDAccessRequestsWithResponse List connector access requests
-//
-// List access requests for a connector.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /v1/connectors/{connectorID}/access-requests (the `GetV1ConnectorsConnectorIDAccessRequests` operationId).
-func (c *ClientWithResponses) GetV1ConnectorsConnectorIDAccessRequestsWithResponse(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*GetV1ConnectorsConnectorIDAccessRequestsResponse, error) {
-	rsp, err := c.GetV1ConnectorsConnectorIDAccessRequests(ctx, connectorID, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetV1ConnectorsConnectorIDAccessRequestsResponse(rsp)
-}
-
-// PostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveWithResponse Approve connector access request
-//
-// Approve a pending connector access request.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with POST /v1/connectors/{connectorID}/access-requests/{requestID}/approve (the `PostV1ConnectorsConnectorIDAccessRequestsRequestIDApprove` operationId).
-func (c *ClientWithResponses) PostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveWithResponse(ctx context.Context, connectorID string, requestID string, reqEditors ...RequestEditorFn) (*PostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveResponse, error) {
-	rsp, err := c.PostV1ConnectorsConnectorIDAccessRequestsRequestIDApprove(ctx, connectorID, requestID, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveResponse(rsp)
-}
-
-// PostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectWithResponse Reject connector access request
-//
-// Reject a pending connector access request.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with POST /v1/connectors/{connectorID}/access-requests/{requestID}/reject (the `PostV1ConnectorsConnectorIDAccessRequestsRequestIDReject` operationId).
-func (c *ClientWithResponses) PostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectWithResponse(ctx context.Context, connectorID string, requestID string, reqEditors ...RequestEditorFn) (*PostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectResponse, error) {
-	rsp, err := c.PostV1ConnectorsConnectorIDAccessRequestsRequestIDReject(ctx, connectorID, requestID, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectResponse(rsp)
-}
-
-// PostV1ConnectorsConnectorIDPauseWithResponse Pause connector
-//
-// Pause a connector without deleting its configuration.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with POST /v1/connectors/{connectorID}/pause (the `PostV1ConnectorsConnectorIDPause` operationId).
-func (c *ClientWithResponses) PostV1ConnectorsConnectorIDPauseWithResponse(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*PostV1ConnectorsConnectorIDPauseResponse, error) {
-	rsp, err := c.PostV1ConnectorsConnectorIDPause(ctx, connectorID, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePostV1ConnectorsConnectorIDPauseResponse(rsp)
-}
-
-// GetV1ConnectorsConnectorIDPrincipalsWithResponse List connector principals
-//
-// List active principals associated with a connector.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /v1/connectors/{connectorID}/principals (the `GetV1ConnectorsConnectorIDPrincipals` operationId).
-func (c *ClientWithResponses) GetV1ConnectorsConnectorIDPrincipalsWithResponse(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*GetV1ConnectorsConnectorIDPrincipalsResponse, error) {
-	rsp, err := c.GetV1ConnectorsConnectorIDPrincipals(ctx, connectorID, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetV1ConnectorsConnectorIDPrincipalsResponse(rsp)
-}
-
-// PostV1ConnectorsConnectorIDResumeWithResponse Resume connector
-//
-// Resume a paused connector.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with POST /v1/connectors/{connectorID}/resume (the `PostV1ConnectorsConnectorIDResume` operationId).
-func (c *ClientWithResponses) PostV1ConnectorsConnectorIDResumeWithResponse(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*PostV1ConnectorsConnectorIDResumeResponse, error) {
-	rsp, err := c.PostV1ConnectorsConnectorIDResume(ctx, connectorID, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePostV1ConnectorsConnectorIDResumeResponse(rsp)
-}
-
-// PostV1ConnectorsConnectorIDRotateWebhookWithResponse Rotate connector webhook
-//
-// Rotate the webhook credentials for a connector.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with POST /v1/connectors/{connectorID}/rotate-webhook (the `PostV1ConnectorsConnectorIDRotateWebhook` operationId).
-func (c *ClientWithResponses) PostV1ConnectorsConnectorIDRotateWebhookWithResponse(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*PostV1ConnectorsConnectorIDRotateWebhookResponse, error) {
-	rsp, err := c.PostV1ConnectorsConnectorIDRotateWebhook(ctx, connectorID, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePostV1ConnectorsConnectorIDRotateWebhookResponse(rsp)
-}
-
-// PostV1ConnectorsConnectorIDVerifyWithResponse Verify connector
-//
-// Verify that a connector can reach its provider.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with POST /v1/connectors/{connectorID}/verify (the `PostV1ConnectorsConnectorIDVerify` operationId).
-func (c *ClientWithResponses) PostV1ConnectorsConnectorIDVerifyWithResponse(ctx context.Context, connectorID string, reqEditors ...RequestEditorFn) (*PostV1ConnectorsConnectorIDVerifyResponse, error) {
-	rsp, err := c.PostV1ConnectorsConnectorIDVerify(ctx, connectorID, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePostV1ConnectorsConnectorIDVerifyResponse(rsp)
 }
 
 // PostV1EmbeddingsWithBodyWithResponse OpenAI-compatible embeddings
@@ -34121,7 +33616,7 @@ func (c *ClientWithResponses) PostFirewallEvaluateWithResponse(ctx context.Conte
 
 // GetVectorDatabasesWithResponse List vector databases
 //
-// Returns the vector databases owned by the authenticated account.
+// Returns the vector databases owned by the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -34136,7 +33631,7 @@ func (c *ClientWithResponses) GetVectorDatabasesWithResponse(ctx context.Context
 
 // PostVectorDatabasesWithBodyWithResponse Create a vector database
 //
-// Creates a new vector database for the authenticated account.
+// Creates a new vector database for the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -34151,7 +33646,7 @@ func (c *ClientWithResponses) PostVectorDatabasesWithBodyWithResponse(ctx contex
 
 // PostVectorDatabasesWithResponse Create a vector database
 //
-// Creates a new vector database for the authenticated account.
+// Creates a new vector database for the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -34166,7 +33661,7 @@ func (c *ClientWithResponses) PostVectorDatabasesWithResponse(ctx context.Contex
 
 // DeleteVectorDatabaseWithResponse Delete a vector database
 //
-// Removes a vector database owned by the authenticated account.
+// Removes a vector database owned by the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -34181,7 +33676,7 @@ func (c *ClientWithResponses) DeleteVectorDatabaseWithResponse(ctx context.Conte
 
 // GetVectorDatabaseWithResponse Get a vector database
 //
-// Returns a single vector database owned by the authenticated account.
+// Returns a single vector database owned by the authenticated account. Accepts a browser session or a Bearer account or personal API key.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -34196,7 +33691,7 @@ func (c *ClientWithResponses) GetVectorDatabaseWithResponse(ctx context.Context,
 
 // PatchVectorDatabaseWithBodyWithResponse Update a vector database
 //
-// Updates the slug, name, description, or compatible embedding model of an existing vector database. Changing models requires identical vectors for the text test.
+// Updates the slug, name, description, or compatible embedding model of an existing vector database. Changing models requires identical vectors for the text test. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -34211,7 +33706,7 @@ func (c *ClientWithResponses) PatchVectorDatabaseWithBodyWithResponse(ctx contex
 
 // PatchVectorDatabaseWithResponse Update a vector database
 //
-// Updates the slug, name, description, or compatible embedding model of an existing vector database. Changing models requires identical vectors for the text test.
+// Updates the slug, name, description, or compatible embedding model of an existing vector database. Changing models requires identical vectors for the text test. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -34226,7 +33721,7 @@ func (c *ClientWithResponses) PatchVectorDatabaseWithResponse(ctx context.Contex
 
 // GetVectorDatabaseDocumentsWithResponse List documents in a vector database
 //
-// Returns documents stored in a vector database with optional pagination.
+// Returns documents stored in a vector database with optional pagination. Accepts a browser session or a Bearer account or personal API key.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -34239,9 +33734,78 @@ func (c *ClientWithResponses) GetVectorDatabaseDocumentsWithResponse(ctx context
 	return ParseGetVectorDatabaseDocumentsResponse(rsp)
 }
 
+// DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithResponse Delete an indexed document
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/flexible-vector-databases/{databaseID}/documents/{documentID} (the `DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID` operationId).
+func (c *ClientWithResponses) DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithResponse(ctx context.Context, databaseID string, documentID string, reqEditors ...RequestEditorFn) (*DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse, error) {
+	rsp, err := c.DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID(ctx, databaseID, documentID, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse(rsp)
+}
+
+// GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithResponse Read an indexed document
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/flexible-vector-databases/{databaseID}/documents/{documentID} (the `GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID` operationId).
+func (c *ClientWithResponses) GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithResponse(ctx context.Context, databaseID string, documentID string, reqEditors ...RequestEditorFn) (*GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse, error) {
+	rsp, err := c.GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID(ctx, databaseID, documentID, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse(rsp)
+}
+
+// PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithBodyWithResponse Create or replace an indexed document
+//
+// Replaces the complete document and recomputes its embedding. The path ID identifies the document.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/flexible-vector-databases/{databaseID}/documents/{documentID} (the `PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID` operationId).
+func (c *ClientWithResponses) PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithBodyWithResponse(ctx context.Context, databaseID string, documentID string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse, error) {
+	rsp, err := c.PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithBody(ctx, databaseID, documentID, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse(rsp)
+}
+
+// PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithResponse Create or replace an indexed document
+//
+// Replaces the complete document and recomputes its embedding. The path ID identifies the document.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/flexible-vector-databases/{databaseID}/documents/{documentID} (the `PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID` operationId).
+func (c *ClientWithResponses) PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithResponse(ctx context.Context, databaseID string, documentID string, body PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDJSONRequestBody, reqEditors ...RequestEditorFn) (*PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse, error) {
+	rsp, err := c.PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID(ctx, databaseID, documentID, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse(rsp)
+}
+
+// DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksWithResponse Delete every chunk of a document
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/flexible-vector-databases/{databaseID}/documents/{documentID}/chunks (the `DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunks` operationId).
+func (c *ClientWithResponses) DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksWithResponse(ctx context.Context, databaseID string, documentID string, reqEditors ...RequestEditorFn) (*DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksResponse, error) {
+	rsp, err := c.DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunks(ctx, databaseID, documentID, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksResponse(rsp)
+}
+
 // PostVectorDatabaseIndexDirectWithBodyWithResponse Index documents directly
 //
-// Indexes documents into a vector database synchronously.
+// Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -34256,7 +33820,7 @@ func (c *ClientWithResponses) PostVectorDatabaseIndexDirectWithBodyWithResponse(
 
 // PostVectorDatabaseIndexDirectWithResponse Index documents directly
 //
-// Indexes documents into a vector database synchronously.
+// Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -34271,7 +33835,7 @@ func (c *ClientWithResponses) PostVectorDatabaseIndexDirectWithResponse(ctx cont
 
 // PostVectorDatabaseIndexJobsWithBodyWithResponse Enqueue an index job
 //
-// Enqueues documents for asynchronous indexing into a vector database.
+// Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -34286,7 +33850,7 @@ func (c *ClientWithResponses) PostVectorDatabaseIndexJobsWithBodyWithResponse(ct
 
 // PostVectorDatabaseIndexJobsWithResponse Enqueue an index job
 //
-// Enqueues documents for asynchronous indexing into a vector database.
+// Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -34301,7 +33865,7 @@ func (c *ClientWithResponses) PostVectorDatabaseIndexJobsWithResponse(ctx contex
 
 // GetVectorDatabaseIndexJobWithResponse Get an index job
 //
-// Returns the status of an asynchronous index job.
+// Returns the status of an asynchronous index job. Accepts a browser session or a Bearer account or personal API key.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -34316,7 +33880,7 @@ func (c *ClientWithResponses) GetVectorDatabaseIndexJobWithResponse(ctx context.
 
 // PostVectorDatabaseRecommendWithBodyWithResponse Recommend documents
 //
-// Returns recommended documents for a recommend token.
+// Returns recommended documents for a recommend token. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -34331,7 +33895,7 @@ func (c *ClientWithResponses) PostVectorDatabaseRecommendWithBodyWithResponse(ct
 
 // PostVectorDatabaseRecommendWithResponse Recommend documents
 //
-// Returns recommended documents for a recommend token.
+// Returns recommended documents for a recommend token. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -34346,7 +33910,7 @@ func (c *ClientWithResponses) PostVectorDatabaseRecommendWithResponse(ctx contex
 
 // PostVectorDatabaseSearchWithBodyWithResponse Search a vector database
 //
-// Searches a vector database by query text and/or image URL.
+// Searches a vector database by query text and/or image URL. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -34361,7 +33925,7 @@ func (c *ClientWithResponses) PostVectorDatabaseSearchWithBodyWithResponse(ctx c
 
 // PostVectorDatabaseSearchWithResponse Search a vector database
 //
-// Searches a vector database by query text and/or image URL.
+// Searches a vector database by query text and/or image URL. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -34376,7 +33940,7 @@ func (c *ClientWithResponses) PostVectorDatabaseSearchWithResponse(ctx context.C
 
 // PostVectorDatabaseViewElementWithBodyWithResponse View an element
 //
-// Records a view for a document and returns a recommend token.
+// Records a view for a document and returns a recommend token. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -34391,7 +33955,7 @@ func (c *ClientWithResponses) PostVectorDatabaseViewElementWithBodyWithResponse(
 
 // PostVectorDatabaseViewElementWithResponse View an element
 //
-// Records a view for a document and returns a recommend token.
+// Records a view for a document and returns a recommend token. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -34958,6 +34522,36 @@ func (c *ClientWithResponses) GetModelsFixedWithResponse(ctx context.Context, re
 	return ParseGetModelsFixedResponse(rsp)
 }
 
+// PostV1MotionGenerationWithBodyWithResponse Generate skeletal motion with NVIDIA Kimodo
+//
+// Account-owned serving name or instance UUID. Provide a text prompt, Kimodo kinematic constraints, or both. Generates one SOMA-77 animation as BVH at 30 fps. Duration is 30 to 300 frames and defaults to 120. JSON requests are limited to 2 MiB.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/motions/generations (the `PostV1MotionGeneration` operationId).
+func (c *ClientWithResponses) PostV1MotionGenerationWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostV1MotionGenerationResponse, error) {
+	rsp, err := c.PostV1MotionGenerationWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostV1MotionGenerationResponse(rsp)
+}
+
+// PostV1MotionGenerationWithResponse Generate skeletal motion with NVIDIA Kimodo
+//
+// Account-owned serving name or instance UUID. Provide a text prompt, Kimodo kinematic constraints, or both. Generates one SOMA-77 animation as BVH at 30 fps. Duration is 30 to 300 frames and defaults to 120. JSON requests are limited to 2 MiB.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/motions/generations (the `PostV1MotionGeneration` operationId).
+func (c *ClientWithResponses) PostV1MotionGenerationWithResponse(ctx context.Context, body PostV1MotionGenerationJSONRequestBody, reqEditors ...RequestEditorFn) (*PostV1MotionGenerationResponse, error) {
+	rsp, err := c.PostV1MotionGeneration(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostV1MotionGenerationResponse(rsp)
+}
+
 // GetNotificationsWithResponse List notifications
 //
 // Returns notifications for the authenticated account, newest first.
@@ -35095,7 +34689,7 @@ func (c *ClientWithResponses) GetPrometheusVLLMMetricsWithResponse(ctx context.C
 
 // GetV1PublicEndpointsWithResponse List public serving endpoints
 //
-// Returns all publicly available model-serving endpoints and their token or audio-duration prices. No authentication required.
+// Returns public model-serving endpoints, their prices and regions. Region is null if unspecified. No authentication required.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -35315,13 +34909,13 @@ func (c *ClientWithResponses) GetV1ResponsesWebSocketWithResponse(ctx context.Co
 
 // PostV1ResponsesWithBodyWithResponse OpenAI-compatible Responses API
 //
-// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true.
+// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /v1/responses (the `PostV1Responses` operationId).
-func (c *ClientWithResponses) PostV1ResponsesWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostV1ResponsesResponse, error) {
-	rsp, err := c.PostV1ResponsesWithBody(ctx, contentType, body, reqEditors...)
+func (c *ClientWithResponses) PostV1ResponsesWithBodyWithResponse(ctx context.Context, params *PostV1ResponsesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostV1ResponsesResponse, error) {
+	rsp, err := c.PostV1ResponsesWithBody(ctx, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -35330,13 +34924,13 @@ func (c *ClientWithResponses) PostV1ResponsesWithBodyWithResponse(ctx context.Co
 
 // PostV1ResponsesWithResponse OpenAI-compatible Responses API
 //
-// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true.
+// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /v1/responses (the `PostV1Responses` operationId).
-func (c *ClientWithResponses) PostV1ResponsesWithResponse(ctx context.Context, body PostV1ResponsesJSONRequestBody, reqEditors ...RequestEditorFn) (*PostV1ResponsesResponse, error) {
-	rsp, err := c.PostV1Responses(ctx, body, reqEditors...)
+func (c *ClientWithResponses) PostV1ResponsesWithResponse(ctx context.Context, params *PostV1ResponsesParams, body PostV1ResponsesJSONRequestBody, reqEditors ...RequestEditorFn) (*PostV1ResponsesResponse, error) {
+	rsp, err := c.PostV1Responses(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -35345,13 +34939,13 @@ func (c *ClientWithResponses) PostV1ResponsesWithResponse(ctx context.Context, b
 
 // PostV1ResponsesCompactWithBodyWithResponse Compact a Responses conversation
 //
-// Compresses a conversation history into a compact representation for context management. Accepts Bearer access tokens or API keys.
+// Compresses a conversation history into a compact representation for context management. Accepts Bearer access tokens or API keys. User message content can include input_file parts with filename and base64 file_data.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /v1/responses/compact (the `PostV1ResponsesCompact` operationId).
-func (c *ClientWithResponses) PostV1ResponsesCompactWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostV1ResponsesCompactResponse, error) {
-	rsp, err := c.PostV1ResponsesCompactWithBody(ctx, contentType, body, reqEditors...)
+func (c *ClientWithResponses) PostV1ResponsesCompactWithBodyWithResponse(ctx context.Context, params *PostV1ResponsesCompactParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostV1ResponsesCompactResponse, error) {
+	rsp, err := c.PostV1ResponsesCompactWithBody(ctx, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -35360,13 +34954,13 @@ func (c *ClientWithResponses) PostV1ResponsesCompactWithBodyWithResponse(ctx con
 
 // PostV1ResponsesCompactWithResponse Compact a Responses conversation
 //
-// Compresses a conversation history into a compact representation for context management. Accepts Bearer access tokens or API keys.
+// Compresses a conversation history into a compact representation for context management. Accepts Bearer access tokens or API keys. User message content can include input_file parts with filename and base64 file_data.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /v1/responses/compact (the `PostV1ResponsesCompact` operationId).
-func (c *ClientWithResponses) PostV1ResponsesCompactWithResponse(ctx context.Context, body PostV1ResponsesCompactJSONRequestBody, reqEditors ...RequestEditorFn) (*PostV1ResponsesCompactResponse, error) {
-	rsp, err := c.PostV1ResponsesCompact(ctx, body, reqEditors...)
+func (c *ClientWithResponses) PostV1ResponsesCompactWithResponse(ctx context.Context, params *PostV1ResponsesCompactParams, body PostV1ResponsesCompactJSONRequestBody, reqEditors ...RequestEditorFn) (*PostV1ResponsesCompactResponse, error) {
+	rsp, err := c.PostV1ResponsesCompact(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -36385,6 +35979,65 @@ func ParseGetHealthResponse(rsp *http.Response) (*GetHealthResponse, error) {
 	return response, nil
 }
 
+// ParseGetHealthServicesResponse parses an HTTP response from a GetHealthServicesWithResponse call
+func ParseGetHealthServicesResponse(rsp *http.Response) (*GetHealthServicesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetHealthServicesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ServiceHealthReport
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 429:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceHealthReport
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetHealthServicesResponse200Headers
+		if values := rsp.Header.Values("Cache-Control"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Cache-Control", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.CacheControl = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 503:
+		var headers GetHealthServicesResponse503Headers
+		if values := rsp.Header.Values("Cache-Control"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Cache-Control", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.CacheControl = &value
+		}
+		response.Headers503 = &headers
+	}
+
+	return response, nil
+}
+
 // ParsePostRuntimeNotifyCrashResponse parses an HTTP response from a PostRuntimeNotifyCrashWithResponse call
 func ParsePostRuntimeNotifyCrashResponse(rsp *http.Response) (*PostRuntimeNotifyCrashResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -37135,6 +36788,156 @@ func ParsePostApiKeysResponse(rsp *http.Response) (*PostApiKeysResponse, error) 
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteApiKeysKeyIDResponse parses an HTTP response from a DeleteApiKeysKeyIDWithResponse call
+func ParseDeleteApiKeysKeyIDResponse(rsp *http.Response) (*DeleteApiKeysKeyIDResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteApiKeysKeyIDResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePatchApiKeysKeyIDResponse parses an HTTP response from a PatchApiKeysKeyIDWithResponse call
+func ParsePatchApiKeysKeyIDResponse(rsp *http.Response) (*PatchApiKeysKeyIDResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PatchApiKeysKeyIDResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePostApiKeysKeyIDReactivateResponse parses an HTTP response from a PostApiKeysKeyIDReactivateWithResponse call
+func ParsePostApiKeysKeyIDReactivateResponse(rsp *http.Response) (*PostApiKeysKeyIDReactivateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostApiKeysKeyIDReactivateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	}
 
@@ -38872,150 +38675,6 @@ func ParseGetAuthVerifyEmailResponse(rsp *http.Response) (*GetAuthVerifyEmailRes
 	return response, nil
 }
 
-// ParseGetV1AutomationsResponse parses an HTTP response from a GetV1AutomationsWithResponse call
-func ParseGetV1AutomationsResponse(rsp *http.Response) (*GetV1AutomationsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetV1AutomationsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParsePostV1AutomationsResponse parses an HTTP response from a PostV1AutomationsWithResponse call
-func ParsePostV1AutomationsResponse(rsp *http.Response) (*PostV1AutomationsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PostV1AutomationsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParseGetV1AutomationsTypesResponse parses an HTTP response from a GetV1AutomationsTypesWithResponse call
-func ParseGetV1AutomationsTypesResponse(rsp *http.Response) (*GetV1AutomationsTypesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetV1AutomationsTypesResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParseDeleteV1AutomationsAutomationIDResponse parses an HTTP response from a DeleteV1AutomationsAutomationIDWithResponse call
-func ParseDeleteV1AutomationsAutomationIDResponse(rsp *http.Response) (*DeleteV1AutomationsAutomationIDResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DeleteV1AutomationsAutomationIDResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParseGetV1AutomationsAutomationIDResponse parses an HTTP response from a GetV1AutomationsAutomationIDWithResponse call
-func ParseGetV1AutomationsAutomationIDResponse(rsp *http.Response) (*GetV1AutomationsAutomationIDResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetV1AutomationsAutomationIDResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParsePatchV1AutomationsAutomationIDResponse parses an HTTP response from a PatchV1AutomationsAutomationIDWithResponse call
-func ParsePatchV1AutomationsAutomationIDResponse(rsp *http.Response) (*PatchV1AutomationsAutomationIDResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PatchV1AutomationsAutomationIDResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParsePostV1AutomationsAutomationIDPauseResponse parses an HTTP response from a PostV1AutomationsAutomationIDPauseWithResponse call
-func ParsePostV1AutomationsAutomationIDPauseResponse(rsp *http.Response) (*PostV1AutomationsAutomationIDPauseResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PostV1AutomationsAutomationIDPauseResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParsePostV1AutomationsAutomationIDResumeResponse parses an HTTP response from a PostV1AutomationsAutomationIDResumeWithResponse call
-func ParsePostV1AutomationsAutomationIDResumeResponse(rsp *http.Response) (*PostV1AutomationsAutomationIDResumeResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PostV1AutomationsAutomationIDResumeResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParsePostV1AutomationsAutomationIDValidateResponse parses an HTTP response from a PostV1AutomationsAutomationIDValidateWithResponse call
-func ParsePostV1AutomationsAutomationIDValidateResponse(rsp *http.Response) (*PostV1AutomationsAutomationIDValidateResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PostV1AutomationsAutomationIDValidateResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
 // ParseGetBillingBalanceResponse parses an HTTP response from a GetBillingBalanceWithResponse call
 func ParseGetBillingBalanceResponse(rsp *http.Response) (*GetBillingBalanceResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -39670,6 +39329,299 @@ func ParseCancelV1BiomolecularJobResponse(rsp *http.Response) (*CancelV1Biomolec
 	return response, nil
 }
 
+// ParseListCellGemmaAssayGenesResponse parses an HTTP response from a ListCellGemmaAssayGenesWithResponse call
+func ParseListCellGemmaAssayGenesResponse(rsp *http.Response) (*ListCellGemmaAssayGenesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListCellGemmaAssayGenesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CellGemmaAssayGenes
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePredictCellGemmaAssayResponse parses an HTTP response from a PredictCellGemmaAssayWithResponse call
+func ParsePredictCellGemmaAssayResponse(rsp *http.Response) (*PredictCellGemmaAssayResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PredictCellGemmaAssayResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CellgemmaPrediction
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON413 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 415:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON415 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 504:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON504 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListCellGemmaPresetsResponse parses an HTTP response from a ListCellGemmaPresetsWithResponse call
+func ParseListCellGemmaPresetsResponse(rsp *http.Response) (*ListCellGemmaPresetsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListCellGemmaPresetsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CellgemmaCatalog
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePredictCellGemmaPresetResponse parses an HTTP response from a PredictCellGemmaPresetWithResponse call
+func ParsePredictCellGemmaPresetResponse(rsp *http.Response) (*PredictCellGemmaPresetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PredictCellGemmaPresetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CellgemmaPrediction
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON413 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 415:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON415 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 504:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON504 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParsePostV1ChatCompletionsResponse parses an HTTP response from a PostV1ChatCompletionsWithResponse call
 func ParsePostV1ChatCompletionsResponse(rsp *http.Response) (*PostV1ChatCompletionsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -39712,6 +39664,27 @@ func ParsePostV1ChatCompletionsResponse(rsp *http.Response) (*PostV1ChatCompleti
 		}
 		response.JSON403 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON413 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -39719,230 +39692,20 @@ func ParsePostV1ChatCompletionsResponse(rsp *http.Response) (*PostV1ChatCompleti
 		}
 		response.JSON502 = &dest
 
-	}
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
-	return response, nil
-}
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 504:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON504 = &dest
 
-// ParseGetV1ConnectorsResponse parses an HTTP response from a GetV1ConnectorsWithResponse call
-func ParseGetV1ConnectorsResponse(rsp *http.Response) (*GetV1ConnectorsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetV1ConnectorsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParsePostV1ConnectorsResponse parses an HTTP response from a PostV1ConnectorsWithResponse call
-func ParsePostV1ConnectorsResponse(rsp *http.Response) (*PostV1ConnectorsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PostV1ConnectorsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParseGetV1ConnectorsTypesResponse parses an HTTP response from a GetV1ConnectorsTypesWithResponse call
-func ParseGetV1ConnectorsTypesResponse(rsp *http.Response) (*GetV1ConnectorsTypesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetV1ConnectorsTypesResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParseDeleteV1ConnectorsConnectorIDResponse parses an HTTP response from a DeleteV1ConnectorsConnectorIDWithResponse call
-func ParseDeleteV1ConnectorsConnectorIDResponse(rsp *http.Response) (*DeleteV1ConnectorsConnectorIDResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DeleteV1ConnectorsConnectorIDResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParseGetV1ConnectorsConnectorIDResponse parses an HTTP response from a GetV1ConnectorsConnectorIDWithResponse call
-func ParseGetV1ConnectorsConnectorIDResponse(rsp *http.Response) (*GetV1ConnectorsConnectorIDResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetV1ConnectorsConnectorIDResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParsePatchV1ConnectorsConnectorIDResponse parses an HTTP response from a PatchV1ConnectorsConnectorIDWithResponse call
-func ParsePatchV1ConnectorsConnectorIDResponse(rsp *http.Response) (*PatchV1ConnectorsConnectorIDResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PatchV1ConnectorsConnectorIDResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParseGetV1ConnectorsConnectorIDAccessRequestsResponse parses an HTTP response from a GetV1ConnectorsConnectorIDAccessRequestsWithResponse call
-func ParseGetV1ConnectorsConnectorIDAccessRequestsResponse(rsp *http.Response) (*GetV1ConnectorsConnectorIDAccessRequestsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetV1ConnectorsConnectorIDAccessRequestsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParsePostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveResponse parses an HTTP response from a PostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveWithResponse call
-func ParsePostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveResponse(rsp *http.Response) (*PostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PostV1ConnectorsConnectorIDAccessRequestsRequestIDApproveResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParsePostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectResponse parses an HTTP response from a PostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectWithResponse call
-func ParsePostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectResponse(rsp *http.Response) (*PostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PostV1ConnectorsConnectorIDAccessRequestsRequestIDRejectResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParsePostV1ConnectorsConnectorIDPauseResponse parses an HTTP response from a PostV1ConnectorsConnectorIDPauseWithResponse call
-func ParsePostV1ConnectorsConnectorIDPauseResponse(rsp *http.Response) (*PostV1ConnectorsConnectorIDPauseResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PostV1ConnectorsConnectorIDPauseResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParseGetV1ConnectorsConnectorIDPrincipalsResponse parses an HTTP response from a GetV1ConnectorsConnectorIDPrincipalsWithResponse call
-func ParseGetV1ConnectorsConnectorIDPrincipalsResponse(rsp *http.Response) (*GetV1ConnectorsConnectorIDPrincipalsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetV1ConnectorsConnectorIDPrincipalsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParsePostV1ConnectorsConnectorIDResumeResponse parses an HTTP response from a PostV1ConnectorsConnectorIDResumeWithResponse call
-func ParsePostV1ConnectorsConnectorIDResumeResponse(rsp *http.Response) (*PostV1ConnectorsConnectorIDResumeResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PostV1ConnectorsConnectorIDResumeResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParsePostV1ConnectorsConnectorIDRotateWebhookResponse parses an HTTP response from a PostV1ConnectorsConnectorIDRotateWebhookWithResponse call
-func ParsePostV1ConnectorsConnectorIDRotateWebhookResponse(rsp *http.Response) (*PostV1ConnectorsConnectorIDRotateWebhookResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PostV1ConnectorsConnectorIDRotateWebhookResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	return response, nil
-}
-
-// ParsePostV1ConnectorsConnectorIDVerifyResponse parses an HTTP response from a PostV1ConnectorsConnectorIDVerifyWithResponse call
-func ParsePostV1ConnectorsConnectorIDVerifyResponse(rsp *http.Response) (*PostV1ConnectorsConnectorIDVerifyResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PostV1ConnectorsConnectorIDVerifyResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
 	}
 
 	return response, nil
@@ -40905,6 +40668,130 @@ func ParseGetVectorDatabaseDocumentsResponse(rsp *http.Response) (*GetVectorData
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse parses an HTTP response from a DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithResponse call
+func ParseDeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse(rsp *http.Response) (*DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse parses an HTTP response from a GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithResponse call
+func ParseGetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse(rsp *http.Response) (*GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ListedDocumentResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse parses an HTTP response from a PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDWithResponse call
+func ParsePutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse(rsp *http.Response) (*PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]int32
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksResponse parses an HTTP response from a DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksWithResponse call
+func ParseDeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksResponse(rsp *http.Response) (*DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChunksResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	}
 
@@ -42707,6 +42594,95 @@ func ParseGetModelsFixedResponse(rsp *http.Response) (*GetModelsFixedResponse, e
 	return response, nil
 }
 
+// ParsePostV1MotionGenerationResponse parses an HTTP response from a PostV1MotionGenerationWithResponse call
+func ParsePostV1MotionGenerationResponse(rsp *http.Response) (*PostV1MotionGenerationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostV1MotionGenerationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ExecutionMotionGenerationResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON413 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 415:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON415 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 504:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON504 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetNotificationsResponse parses an HTTP response from a GetNotificationsWithResponse call
 func ParseGetNotificationsResponse(rsp *http.Response) (*GetNotificationsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -43638,12 +43614,47 @@ func ParsePostV1ResponsesResponse(rsp *http.Response) (*PostV1ResponsesResponse,
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON413 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON502 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 504:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON504 = &dest
 
 	}
 
@@ -43685,12 +43696,47 @@ func ParsePostV1ResponsesCompactResponse(rsp *http.Response) (*PostV1ResponsesCo
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON413 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON502 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 504:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON504 = &dest
 
 	}
 

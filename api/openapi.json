@@ -18,6 +18,12 @@
           "account_id": {
             "type": "string"
           },
+          "ai_credits": {
+            "type": "number"
+          },
+          "ai_credits_remaining": {
+            "type": "number"
+          },
           "balance": {
             "type": "number"
           }
@@ -121,6 +127,15 @@
         "type": "object",
         "x-go-name": "AddAccountMemberRequest"
       },
+      "ApiKeyDescriptionRequest": {
+        "properties": {
+          "description": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-go-name": "ApiKeyDescriptionRequest"
+      },
       "ApiKeyListResponse": {
         "properties": {
           "api_keys": {
@@ -138,10 +153,16 @@
           "created_at": {
             "type": "string"
           },
+          "description": {
+            "type": "string"
+          },
           "id": {
             "type": "string"
           },
           "key_prefix": {
+            "type": "string"
+          },
+          "last_used_at": {
             "type": "string"
           },
           "plaintext_key": {
@@ -370,6 +391,378 @@
         "type": "object",
         "x-go-name": "CatalogGPUResponse"
       },
+      "CellGemmaAssayGenes": {
+        "properties": {
+          "assay": {
+            "type": "string"
+          },
+          "genes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "x-go-name": "CellGemmaAssayGenes"
+      },
+      "CellGemmaAssayRequest": {
+        "properties": {
+          "assay": {
+            "type": "string"
+          },
+          "control": {
+            "$ref": "#/components/schemas/Cellgemma.ControlInput"
+          },
+          "include_profile": {
+            "type": "boolean"
+          },
+          "model": {
+            "type": "string"
+          },
+          "perturbations": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.Perturbation"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "type": "array"
+          },
+          "target_genes": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": "array"
+          }
+        },
+        "required": [
+          "assay",
+          "control",
+          "model",
+          "perturbations"
+        ],
+        "type": "object",
+        "x-go-name": "CellGemmaAssayRequest"
+      },
+      "CellGemmaPredictionRequest": {
+        "properties": {
+          "concentration_um": {
+            "type": "number"
+          },
+          "include_profile": {
+            "type": "boolean"
+          },
+          "model": {
+            "description": "Account-owned CellGemma deployment UUID.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "smiles": {
+            "type": "string"
+          },
+          "target_genes": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": "array"
+          }
+        },
+        "required": [
+          "model"
+        ],
+        "type": "object",
+        "x-go-name": "CellGemmaPredictionRequest"
+      },
+      "Cellgemma.Assay": {
+        "properties": {
+          "controls": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.ControlOption"
+            },
+            "type": "array"
+          },
+          "gene_count": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "max_perturbations": {
+            "type": "integer"
+          },
+          "normalization_depth": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.Assay"
+      },
+      "Cellgemma.Catalog": {
+        "properties": {
+          "assays": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.Assay"
+            },
+            "type": "array"
+          },
+          "cell_index": {
+            "type": "integer"
+          },
+          "cell_line": {
+            "type": "string"
+          },
+          "concentration_um": {
+            "type": "number"
+          },
+          "dataset": {
+            "type": "string"
+          },
+          "deployments": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.Deployment"
+            },
+            "type": "array"
+          },
+          "experiments": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.ExperimentOption"
+            },
+            "type": "array"
+          },
+          "model": {
+            "type": "string"
+          },
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.Preset"
+            },
+            "type": "array"
+          },
+          "supports_expression_profile": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.Catalog"
+      },
+      "Cellgemma.ControlInput": {
+        "properties": {
+          "cell_line": {
+            "type": "string"
+          },
+          "expression": {
+            "additionalProperties": {
+              "format": "float32",
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.ControlInput"
+      },
+      "Cellgemma.ControlOption": {
+        "properties": {
+          "cell_line": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "source_reference": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.ControlOption"
+      },
+      "Cellgemma.Deployment": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.Deployment"
+      },
+      "Cellgemma.ExperimentOption": {
+        "properties": {
+          "cell_index": {
+            "type": "integer"
+          },
+          "cell_line": {
+            "type": "string"
+          },
+          "concentration_um": {
+            "type": "number"
+          },
+          "dataset": {
+            "type": "string"
+          },
+          "gene_count": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.Preset"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.ExperimentOption"
+      },
+      "Cellgemma.GeneChange": {
+        "properties": {
+          "control_expression": {
+            "type": "number"
+          },
+          "delta_log_expression": {
+            "type": "number"
+          },
+          "gene": {
+            "type": "string"
+          },
+          "predicted_expression": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.GeneChange"
+      },
+      "Cellgemma.GeneExpression": {
+        "properties": {
+          "baseline_expression": {
+            "type": "number"
+          },
+          "control_expression": {
+            "type": "number"
+          },
+          "delta_log_expression": {
+            "type": "number"
+          },
+          "gene": {
+            "type": "string"
+          },
+          "mean_shift": {
+            "type": "number"
+          },
+          "model_emitted": {
+            "type": "boolean"
+          },
+          "model_residual": {
+            "type": "number"
+          },
+          "predicted_expression": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.GeneExpression"
+      },
+      "Cellgemma.Perturbation": {
+        "properties": {
+          "gene": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "smiles": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.Perturbation"
+      },
+      "Cellgemma.Prediction": {
+        "properties": {
+          "cell_index": {
+            "type": "integer"
+          },
+          "cell_line": {
+            "type": "string"
+          },
+          "completion_truncated": {
+            "type": "boolean"
+          },
+          "concentration_um": {
+            "type": "number"
+          },
+          "control_id": {
+            "type": "string"
+          },
+          "control_source": {
+            "type": "string"
+          },
+          "dataset": {
+            "type": "string"
+          },
+          "expression_profile": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.GeneExpression"
+            },
+            "type": "array"
+          },
+          "genes": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.GeneChange"
+            },
+            "type": "array"
+          },
+          "model": {
+            "type": "string"
+          },
+          "preset": {
+            "type": "string"
+          },
+          "target_expression": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.GeneExpression"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.Prediction"
+      },
+      "Cellgemma.Preset": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.Preset"
+      },
       "ChangePasswordRequest": {
         "properties": {
           "current_password": {
@@ -449,6 +842,12 @@
           "temperature": {
             "type": "number"
           },
+          "tools": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
           "top_p": {
             "type": "number"
           }
@@ -513,6 +912,15 @@
         ],
         "type": "object",
         "x-go-name": "ConfirmTotpEnrollmentRequest"
+      },
+      "CreateAPIKeyRequest": {
+        "properties": {
+          "description": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-go-name": "CreateAPIKeyRequest"
       },
       "CreateAccountRequest": {
         "properties": {
@@ -1462,6 +1870,60 @@
         "type": "object",
         "x-go-name": "Execution.ForecastResponse"
       },
+      "Execution.MotionGenerationRequest": {
+        "properties": {
+          "constraints": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "frames": {
+            "default": 120,
+            "maximum": 300,
+            "minimum": 30,
+            "type": "integer"
+          },
+          "model": {
+            "example": "animator",
+            "type": "string"
+          },
+          "prompt": {
+            "example": "A person walks forward and turns left.",
+            "type": "string"
+          },
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model"
+        ],
+        "type": "object",
+        "x-go-name": "Execution.MotionGenerationRequest"
+      },
+      "Execution.MotionGenerationResponse": {
+        "properties": {
+          "bvh": {
+            "type": "string"
+          },
+          "fps": {
+            "example": 30,
+            "type": "integer"
+          },
+          "frames": {
+            "type": "integer"
+          },
+          "model": {
+            "type": "string"
+          },
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Execution.MotionGenerationResponse"
+      },
       "Execution.SystemOneRequest": {
         "additionalProperties": false,
         "description": "Request up to 32 MiB and depth 64, with at most 1 MiB of original JSON excluding only the top-level images value; at most 64 questions. Each instructions/criteria value is bounded to 64 KiB of JSON. Images require Qwen3.5-9B, DiffusionGemma, Clef or Clef Flash; Nimble rejects images. Nested media inputs and unknown fields are rejected.",
@@ -2152,6 +2614,9 @@
       },
       "IndexDocumentsRequest": {
         "properties": {
+          "chunking": {
+            "$ref": "#/components/schemas/Vectordb.ChunkingConfig"
+          },
           "documents": {
             "items": {
               "$ref": "#/components/schemas/IndexDocumentRequest"
@@ -2607,6 +3072,9 @@
       },
       "ListedDocumentResponse": {
         "properties": {
+          "chunk_index": {
+            "type": "integer"
+          },
           "content": {
             "type": "string"
           },
@@ -2618,6 +3086,9 @@
               "type": "string"
             },
             "type": "object"
+          },
+          "parent_document_id": {
+            "type": "string"
           },
           "source": {
             "$ref": "#/components/schemas/SearchHitSourceResponse"
@@ -2639,6 +3110,9 @@
           },
           "password": {
             "type": "string"
+          },
+          "prefer_passkey": {
+            "type": "boolean"
           },
           "totp_code": {
             "type": "string"
@@ -3254,6 +3728,9 @@
           "audio_per_hour_eur": {
             "type": "number"
           },
+          "cached_input_per_million_eur": {
+            "type": "number"
+          },
           "input_per_million_eur": {
             "type": "number"
           },
@@ -3271,6 +3748,9 @@
           },
           "price": {
             "$ref": "#/components/schemas/PublicEndpointPriceResponse"
+          },
+          "region": {
+            "type": "string"
           }
         },
         "type": "object",
@@ -4210,6 +4690,9 @@
       },
       "SearchHitResponse": {
         "properties": {
+          "chunk_index": {
+            "type": "integer"
+          },
           "content": {
             "type": "string"
           },
@@ -4221,6 +4704,9 @@
               "type": "string"
             },
             "type": "object"
+          },
+          "parent_document_id": {
+            "type": "string"
           },
           "score": {
             "type": "number"
@@ -4497,6 +4983,121 @@
         "type": "object",
         "x-go-name": "Service.VideoJobResult"
       },
+      "ServiceHealthReport": {
+        "properties": {
+          "services": {
+            "additionalProperties": false,
+            "properties": {
+              "account": {
+                "$ref": "#/components/schemas/ServiceHealthStatus"
+              },
+              "audit": {
+                "$ref": "#/components/schemas/ServiceHealthStatus"
+              },
+              "auth": {
+                "$ref": "#/components/schemas/ServiceHealthStatus"
+              },
+              "billing": {
+                "$ref": "#/components/schemas/ServiceHealthStatus"
+              },
+              "firewall": {
+                "$ref": "#/components/schemas/ServiceHealthStatus"
+              },
+              "hpcprovider": {
+                "$ref": "#/components/schemas/ServiceHealthStatus"
+              },
+              "inference": {
+                "$ref": "#/components/schemas/ServiceHealthStatus"
+              },
+              "notifications": {
+                "$ref": "#/components/schemas/ServiceHealthStatus"
+              },
+              "selfagent": {
+                "$ref": "#/components/schemas/ServiceHealthStatus"
+              },
+              "storage": {
+                "$ref": "#/components/schemas/ServiceHealthStatus"
+              },
+              "templates": {
+                "$ref": "#/components/schemas/ServiceHealthStatus"
+              },
+              "tools": {
+                "$ref": "#/components/schemas/ServiceHealthStatus"
+              },
+              "vectordb": {
+                "$ref": "#/components/schemas/ServiceHealthStatus"
+              }
+            },
+            "required": [
+              "account",
+              "auth",
+              "billing",
+              "firewall",
+              "inference",
+              "tools",
+              "notifications",
+              "vectordb",
+              "hpcprovider",
+              "templates",
+              "storage",
+              "selfagent",
+              "audit"
+            ],
+            "type": "object"
+          },
+          "status": {
+            "description": "UP only when every configured service is UP. Optional unconfigured services are DISABLED and do not affect the aggregate.",
+            "enum": [
+              "UP",
+              "DOWN"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "services"
+        ],
+        "type": "object"
+      },
+      "ServiceHealthStatus": {
+        "properties": {
+          "checks": {
+            "additionalProperties": {
+              "enum": [
+                "UP",
+                "DOWN",
+                "UNKNOWN"
+              ],
+              "type": "string"
+            },
+            "description": "gRPC call status under grpc, plus dependency statuses using local dependency names. Business-service aliases are omitted.",
+            "type": "object"
+          },
+          "latency_ms": {
+            "description": "Elapsed time for the service health call, in milliseconds. Zero for unconfigured services.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "status": {
+            "description": "DOWN for a failed dependency or RPC failure/timeout; UNKNOWN when standard health is unsupported or the overall snapshot is missing/invalid; DISABLED for an unconfigured optional service.",
+            "enum": [
+              "UP",
+              "DOWN",
+              "UNKNOWN",
+              "DISABLED"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "latency_ms",
+          "checks"
+        ],
+        "type": "object"
+      },
       "ServingEndpointResponse": {
         "properties": {
           "created_at": {
@@ -4532,11 +5133,17 @@
           "public_audio_per_hour_eur": {
             "type": "number"
           },
+          "public_cached_input_per_million_eur": {
+            "type": "number"
+          },
           "public_input_per_million_eur": {
             "type": "number"
           },
           "public_output_per_million_eur": {
             "type": "number"
+          },
+          "public_region": {
+            "type": "string"
           },
           "realtime_mode": {
             "type": "string"
@@ -5876,6 +6483,18 @@
         "type": "object",
         "x-go-name": "VectorDatabaseResponse"
       },
+      "Vectordb.ChunkingConfig": {
+        "properties": {
+          "overlap": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Vectordb.ChunkingConfig"
+      },
       "VerifyEmailResponse": {
         "properties": {
           "email": {
@@ -6050,6 +6669,64 @@
           }
         },
         "summary": "Health check",
+        "tags": [
+          "System"
+        ]
+      }
+    },
+    "/health/services": {
+      "get": {
+        "description": "Public health snapshot of platform services and their basic infrastructure dependencies. No token, browser session or account lookup is required. Uses existing internal service credentials and parallel standard gRPC Health/List calls with 1.5 second service deadlines and a two second overall deadline. Partial results remain available when a service fails. The ordinary public IP rate limit applies.",
+        "operationId": "get_health_services",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceHealthReport"
+                }
+              }
+            },
+            "description": "Every configured service is UP.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Health snapshots are never cached.",
+                "schema": {
+                  "enum": [
+                    "no-store"
+                  ],
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Public IP rate limit exceeded."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceHealthReport"
+                }
+              }
+            },
+            "description": "At least one configured service is DOWN or UNKNOWN.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Health snapshots are never cached.",
+                "schema": {
+                  "enum": [
+                    "no-store"
+                  ],
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "summary": "Microservice health",
         "tags": [
           "System"
         ]
@@ -7042,6 +7719,16 @@
       "post": {
         "description": "Issues a new API key for the active account context and returns the plaintext key once.",
         "operationId": "postApiKeys",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAPIKeyRequest"
+              }
+            }
+          },
+          "required": false
+        },
         "responses": {
           "201": {
             "content": {
@@ -7090,6 +7777,227 @@
           }
         ],
         "summary": "Create an API key for the selected account",
+        "tags": [
+          "API Keys"
+        ]
+      }
+    },
+    "/v1/api-keys/{keyID}": {
+      "delete": {
+        "description": "Deletes the key and immediately prevents further authentication.",
+        "operationId": "deleteApiKeysKeyID",
+        "parameters": [
+          {
+            "description": "API key ID",
+            "in": "path",
+            "name": "keyID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Permanently delete an account API key",
+        "tags": [
+          "API Keys"
+        ]
+      },
+      "patch": {
+        "description": "",
+        "operationId": "patchApiKeysKeyID",
+        "parameters": [
+          {
+            "description": "API key ID",
+            "in": "path",
+            "name": "keyID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiKeyDescriptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Update an account API key description",
+        "tags": [
+          "API Keys"
+        ]
+      }
+    },
+    "/v1/api-keys/{keyID}/reactivate": {
+      "post": {
+        "description": "Re-enables the existing secret for a revoked key in the active account.",
+        "operationId": "postApiKeysKeyIDReactivate",
+        "parameters": [
+          {
+            "description": "API key ID",
+            "in": "path",
+            "name": "keyID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Reactivate a revoked account API key",
         "tags": [
           "API Keys"
         ]
@@ -9581,410 +10489,6 @@
         ]
       }
     },
-    "/v1/automations": {
-      "get": {
-        "description": "List automations belonging to the current account.",
-        "operationId": "get_v1_automations",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "automations": [
-                    {
-                      "config_json": "{}",
-                      "id": "automation_xxx",
-                      "input_connector_id": "connector_in",
-                      "name": "Support triage",
-                      "output_connector_id": "connector_out",
-                      "processor_ref": "endpoint_xxx",
-                      "processor_type": "agent",
-                      "status": "active"
-                    }
-                  ]
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "List automations",
-        "tags": [
-          "Automations"
-        ]
-      },
-      "post": {
-        "description": "Create an account-scoped automation connecting input, processor, and output resources.",
-        "operationId": "post_v1_automations",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "example": {
-                "config_json": "{}",
-                "input_connector_id": "connector_in",
-                "name": "Support triage",
-                "output_connector_id": "connector_out",
-                "processor_ref": "endpoint_xxx",
-                "processor_type": "agent"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "config_json": "{}",
-                  "id": "automation_xxx",
-                  "input_connector_id": "connector_in",
-                  "name": "Support triage",
-                  "output_connector_id": "connector_out",
-                  "processor_ref": "endpoint_xxx",
-                  "processor_type": "agent",
-                  "status": "active"
-                }
-              }
-            },
-            "description": "Created"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Create automation",
-        "tags": [
-          "Automations"
-        ]
-      }
-    },
-    "/v1/automations/types": {
-      "get": {
-        "description": "List automation processor types supported by the platform.",
-        "operationId": "get_v1_automations_types",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "types": [
-                    {
-                      "display_name": "Agent",
-                      "type": "agent"
-                    }
-                  ]
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "List automation types",
-        "tags": [
-          "Automations"
-        ]
-      }
-    },
-    "/v1/automations/{automationID}": {
-      "delete": {
-        "description": "Delete an account-scoped automation.",
-        "operationId": "delete_v1_automations_automationID",
-        "parameters": [
-          {
-            "description": "Automation ID",
-            "in": "path",
-            "name": "automationID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Delete automation",
-        "tags": [
-          "Automations"
-        ]
-      },
-      "get": {
-        "description": "Get an account-scoped automation by ID.",
-        "operationId": "get_v1_automations_automationID",
-        "parameters": [
-          {
-            "description": "Automation ID",
-            "in": "path",
-            "name": "automationID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "config_json": "{}",
-                  "id": "automation_xxx",
-                  "input_connector_id": "connector_in",
-                  "name": "Support triage",
-                  "output_connector_id": "connector_out",
-                  "processor_ref": "endpoint_xxx",
-                  "processor_type": "agent",
-                  "status": "active"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Get automation",
-        "tags": [
-          "Automations"
-        ]
-      },
-      "patch": {
-        "description": "Update an account-scoped automation.",
-        "operationId": "patch_v1_automations_automationID",
-        "parameters": [
-          {
-            "description": "Automation ID",
-            "in": "path",
-            "name": "automationID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "example": {
-                "config_json": "{}",
-                "input_connector_id": "connector_in",
-                "name": "Support triage",
-                "output_connector_id": "connector_out",
-                "processor_ref": "endpoint_xxx",
-                "processor_type": "agent"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "config_json": "{}",
-                  "id": "automation_xxx",
-                  "input_connector_id": "connector_in",
-                  "name": "Support triage",
-                  "output_connector_id": "connector_out",
-                  "processor_ref": "endpoint_xxx",
-                  "processor_type": "agent",
-                  "status": "active"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Update automation",
-        "tags": [
-          "Automations"
-        ]
-      }
-    },
-    "/v1/automations/{automationID}/pause": {
-      "post": {
-        "description": "Pause an active automation.",
-        "operationId": "post_v1_automations_automationID_pause",
-        "parameters": [
-          {
-            "description": "Automation ID",
-            "in": "path",
-            "name": "automationID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "config_json": "{}",
-                  "id": "automation_xxx",
-                  "input_connector_id": "connector_in",
-                  "name": "Support triage",
-                  "output_connector_id": "connector_out",
-                  "processor_ref": "endpoint_xxx",
-                  "processor_type": "agent",
-                  "status": "active"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Pause automation",
-        "tags": [
-          "Automations"
-        ]
-      }
-    },
-    "/v1/automations/{automationID}/resume": {
-      "post": {
-        "description": "Resume a paused automation.",
-        "operationId": "post_v1_automations_automationID_resume",
-        "parameters": [
-          {
-            "description": "Automation ID",
-            "in": "path",
-            "name": "automationID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "config_json": "{}",
-                  "id": "automation_xxx",
-                  "input_connector_id": "connector_in",
-                  "name": "Support triage",
-                  "output_connector_id": "connector_out",
-                  "processor_ref": "endpoint_xxx",
-                  "processor_type": "agent",
-                  "status": "active"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Resume automation",
-        "tags": [
-          "Automations"
-        ]
-      }
-    },
-    "/v1/automations/{automationID}/validate": {
-      "post": {
-        "description": "Validate an automation's connector and processor configuration.",
-        "operationId": "post_v1_automations_automationID_validate",
-        "parameters": [
-          {
-            "description": "Automation ID",
-            "in": "path",
-            "name": "automationID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "valid": true
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Validate automation",
-        "tags": [
-          "Automations"
-        ]
-      }
-    },
     "/v1/billing/balance": {
       "get": {
         "description": "Returns the billing balance of the authenticated account.",
@@ -10984,10 +11488,468 @@
         ]
       }
     },
+    "/v1/cellgemma/assays/{assay}/genes": {
+      "get": {
+        "description": "",
+        "operationId": "listCellGemmaAssayGenes",
+        "parameters": [
+          {
+            "description": "Published assay ID",
+            "in": "path",
+            "name": "assay",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CellGemmaAssayGenes"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List the gene symbols for a CellGemma assay",
+        "tags": [
+          "AI Inference"
+        ]
+      }
+    },
+    "/v1/cellgemma/predictions": {
+      "post": {
+        "description": "Uses a public control ID or a submitted normalized expression profile and the selected assay's chemical, genetic, cytokine or clinical perturbations. Chemical prompts use a fixed 0.5 µM reference condition. Optional outputs include the full profile and expression for up to 20 target genes.",
+        "operationId": "predictCellGemmaAssay",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CellGemmaAssayRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cellgemma.Prediction"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Predict a CellGemma response with a published assay decoder",
+        "tags": [
+          "AI Inference"
+        ]
+      }
+    },
+    "/v1/cellgemma/presets": {
+      "get": {
+        "description": "Includes the CellGemma deployments available to the authenticated account, supported assay decoders and public controls, and published examples.",
+        "operationId": "listCellGemmaPresets",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cellgemma.Catalog"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List the published CellGemma playground examples",
+        "tags": [
+          "AI Inference"
+        ]
+      }
+    },
+    "/v1/cellgemma/presets/{preset}/predictions": {
+      "post": {
+        "description": "Runs a published A549 chemical example, a custom A549 substance, or a published K562 genetic example on the selected CellGemma vLLM deployment. Custom substances use the reserved preset \"custom\" with name and smiles. The concentration defaults to 0.5 µM. Each prediction returns up to 24 featured genes. Set include_profile to true for the full expression profile. Supply up to 20 target_genes for expression at specific genes.",
+        "operationId": "predictCellGemmaPreset",
+        "parameters": [
+          {
+            "description": "Published example ID or custom",
+            "in": "path",
+            "name": "preset",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CellGemmaPredictionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cellgemma.Prediction"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Predict the response to a CellGemma perturbation",
+        "tags": [
+          "AI Inference"
+        ]
+      }
+    },
     "/v1/chat/completions": {
       "post": {
-        "description": "Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when \"stream\": true.",
+        "description": "Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when \"stream\": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.",
         "operationId": "postV1ChatCompletions",
+        "parameters": [
+          {
+            "description": "Set true to redact user, developer and tool text before every model call. System and assistant messages, including tool-call arguments, stay intact. Privacy filter failures stop inference.",
+            "in": "header",
+            "name": "x-paranoid",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Choose redacted (default) or mask; mask returns request-local substitutions",
+            "in": "header",
+            "name": "x-paranoid-mode",
+            "required": false,
+            "schema": {
+              "default": "redacted",
+              "enum": [
+                "redacted",
+                "mask"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -11041,6 +12003,36 @@
             },
             "description": "firewall blocked"
           },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "502": {
             "content": {
               "application/json": {
@@ -11050,6 +12042,26 @@
               }
             },
             "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
           }
         },
         "security": [
@@ -11063,628 +12075,6 @@
         "summary": "OpenAI-compatible chat completions",
         "tags": [
           "AI Inference"
-        ]
-      }
-    },
-    "/v1/connectors": {
-      "get": {
-        "description": "List connectors belonging to the current account.",
-        "operationId": "get_v1_connectors",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "connectors": [
-                    {
-                      "config_json": "{\"chat_id\":\"123\"}",
-                      "id": "connector_xxx",
-                      "name": "Support Telegram",
-                      "status": "active",
-                      "type": "telegram"
-                    }
-                  ]
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "List connectors",
-        "tags": [
-          "Connectors"
-        ]
-      },
-      "post": {
-        "description": "Create an account-scoped connector.",
-        "operationId": "post_v1_connectors",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "example": {
-                "bot_token": "bot-token",
-                "config_json": "{\"chat_id\":\"123\"}",
-                "name": "Support Telegram",
-                "type": "telegram"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "config_json": "{\"chat_id\":\"123\"}",
-                  "id": "connector_xxx",
-                  "name": "Support Telegram",
-                  "status": "active",
-                  "type": "telegram"
-                }
-              }
-            },
-            "description": "Created"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Create connector",
-        "tags": [
-          "Connectors"
-        ]
-      }
-    },
-    "/v1/connectors/types": {
-      "get": {
-        "description": "List connector types supported by the platform.",
-        "operationId": "get_v1_connectors_types",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "types": [
-                    {
-                      "display_name": "Telegram",
-                      "type": "telegram"
-                    }
-                  ]
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "List connector types",
-        "tags": [
-          "Connectors"
-        ]
-      }
-    },
-    "/v1/connectors/{connectorID}": {
-      "delete": {
-        "description": "Delete an account-scoped connector.",
-        "operationId": "delete_v1_connectors_connectorID",
-        "parameters": [
-          {
-            "description": "Connector ID",
-            "in": "path",
-            "name": "connectorID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Delete connector",
-        "tags": [
-          "Connectors"
-        ]
-      },
-      "get": {
-        "description": "Get an account-scoped connector by ID.",
-        "operationId": "get_v1_connectors_connectorID",
-        "parameters": [
-          {
-            "description": "Connector ID",
-            "in": "path",
-            "name": "connectorID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "config_json": "{\"chat_id\":\"123\"}",
-                  "id": "connector_xxx",
-                  "name": "Support Telegram",
-                  "status": "active",
-                  "type": "telegram"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Get connector",
-        "tags": [
-          "Connectors"
-        ]
-      },
-      "patch": {
-        "description": "Update an account-scoped connector configuration.",
-        "operationId": "patch_v1_connectors_connectorID",
-        "parameters": [
-          {
-            "description": "Connector ID",
-            "in": "path",
-            "name": "connectorID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "example": {
-                "config_json": "{\"chat_id\":\"456\"}",
-                "name": "Updated Telegram",
-                "type": "telegram"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "config_json": "{\"chat_id\":\"123\"}",
-                  "id": "connector_xxx",
-                  "name": "Support Telegram",
-                  "status": "active",
-                  "type": "telegram"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Update connector",
-        "tags": [
-          "Connectors"
-        ]
-      }
-    },
-    "/v1/connectors/{connectorID}/access-requests": {
-      "get": {
-        "description": "List access requests for a connector.",
-        "operationId": "get_v1_connectors_connectorID_access_requests",
-        "parameters": [
-          {
-            "description": "Connector ID",
-            "in": "path",
-            "name": "connectorID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "requests": [
-                    {
-                      "connector_id": "connector_xxx",
-                      "created_at": "2026-01-15T10:00:00Z",
-                      "id": "request_xxx",
-                      "status": "pending"
-                    }
-                  ]
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "List connector access requests",
-        "tags": [
-          "Connectors"
-        ]
-      }
-    },
-    "/v1/connectors/{connectorID}/access-requests/{requestID}/approve": {
-      "post": {
-        "description": "Approve a pending connector access request.",
-        "operationId": "post_v1_connectors_connectorID_access_requests_requestID_approve",
-        "parameters": [
-          {
-            "description": "Connector ID",
-            "in": "path",
-            "name": "connectorID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Access request ID",
-            "in": "path",
-            "name": "requestID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {}
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Approve connector access request",
-        "tags": [
-          "Connectors"
-        ]
-      }
-    },
-    "/v1/connectors/{connectorID}/access-requests/{requestID}/reject": {
-      "post": {
-        "description": "Reject a pending connector access request.",
-        "operationId": "post_v1_connectors_connectorID_access_requests_requestID_reject",
-        "parameters": [
-          {
-            "description": "Connector ID",
-            "in": "path",
-            "name": "connectorID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Access request ID",
-            "in": "path",
-            "name": "requestID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {}
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Reject connector access request",
-        "tags": [
-          "Connectors"
-        ]
-      }
-    },
-    "/v1/connectors/{connectorID}/pause": {
-      "post": {
-        "description": "Pause a connector without deleting its configuration.",
-        "operationId": "post_v1_connectors_connectorID_pause",
-        "parameters": [
-          {
-            "description": "Connector ID",
-            "in": "path",
-            "name": "connectorID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "config_json": "{\"chat_id\":\"123\"}",
-                  "id": "connector_xxx",
-                  "name": "Support Telegram",
-                  "status": "active",
-                  "type": "telegram"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Pause connector",
-        "tags": [
-          "Connectors"
-        ]
-      }
-    },
-    "/v1/connectors/{connectorID}/principals": {
-      "get": {
-        "description": "List active principals associated with a connector.",
-        "operationId": "get_v1_connectors_connectorID_principals",
-        "parameters": [
-          {
-            "description": "Connector ID",
-            "in": "path",
-            "name": "connectorID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "principals": [
-                    {
-                      "active": true,
-                      "connector_id": "connector_xxx",
-                      "display_name": "Support Bot",
-                      "id": "principal_xxx"
-                    }
-                  ]
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "List connector principals",
-        "tags": [
-          "Connectors"
-        ]
-      }
-    },
-    "/v1/connectors/{connectorID}/resume": {
-      "post": {
-        "description": "Resume a paused connector.",
-        "operationId": "post_v1_connectors_connectorID_resume",
-        "parameters": [
-          {
-            "description": "Connector ID",
-            "in": "path",
-            "name": "connectorID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "config_json": "{\"chat_id\":\"123\"}",
-                  "id": "connector_xxx",
-                  "name": "Support Telegram",
-                  "status": "active",
-                  "type": "telegram"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Resume connector",
-        "tags": [
-          "Connectors"
-        ]
-      }
-    },
-    "/v1/connectors/{connectorID}/rotate-webhook": {
-      "post": {
-        "description": "Rotate the webhook credentials for a connector.",
-        "operationId": "post_v1_connectors_connectorID_rotate_webhook",
-        "parameters": [
-          {
-            "description": "Connector ID",
-            "in": "path",
-            "name": "connectorID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "config_json": "{\"chat_id\":\"123\"}",
-                  "id": "connector_xxx",
-                  "name": "Support Telegram",
-                  "status": "active",
-                  "type": "telegram"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Rotate connector webhook",
-        "tags": [
-          "Connectors"
-        ]
-      }
-    },
-    "/v1/connectors/{connectorID}/verify": {
-      "post": {
-        "description": "Verify that a connector can reach its provider.",
-        "operationId": "post_v1_connectors_connectorID_verify",
-        "parameters": [
-          {
-            "description": "Connector ID",
-            "in": "path",
-            "name": "connectorID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "config_json": "{\"chat_id\":\"123\"}",
-                  "id": "connector_xxx",
-                  "name": "Support Telegram",
-                  "status": "active",
-                  "type": "telegram"
-                }
-              }
-            },
-            "description": "Success"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "summary": "Verify connector",
-        "tags": [
-          "Connectors"
         ]
       }
     },
@@ -12673,7 +13063,7 @@
     },
     "/v1/flexible-vector-databases": {
       "get": {
-        "description": "Returns the vector databases owned by the authenticated account.",
+        "description": "Returns the vector databases owned by the authenticated account. Accepts a browser session or a Bearer account or personal API key.",
         "operationId": "getVectorDatabases",
         "responses": {
           "200": {
@@ -12718,7 +13108,7 @@
         ]
       },
       "post": {
-        "description": "Creates a new vector database for the authenticated account.",
+        "description": "Creates a new vector database for the authenticated account. Accepts a browser session or a Bearer account or personal API key.",
         "operationId": "postVectorDatabases",
         "requestBody": {
           "content": {
@@ -12785,7 +13175,7 @@
     },
     "/v1/flexible-vector-databases/{databaseID}": {
       "delete": {
-        "description": "Removes a vector database owned by the authenticated account.",
+        "description": "Removes a vector database owned by the authenticated account. Accepts a browser session or a Bearer account or personal API key.",
         "operationId": "deleteVectorDatabase",
         "parameters": [
           {
@@ -12864,7 +13254,7 @@
         ]
       },
       "get": {
-        "description": "Returns a single vector database owned by the authenticated account.",
+        "description": "Returns a single vector database owned by the authenticated account. Accepts a browser session or a Bearer account or personal API key.",
         "operationId": "getVectorDatabase",
         "parameters": [
           {
@@ -12940,7 +13330,7 @@
         ]
       },
       "patch": {
-        "description": "Updates the slug, name, description, or compatible embedding model of an existing vector database. Changing models requires identical vectors for the text test.",
+        "description": "Updates the slug, name, description, or compatible embedding model of an existing vector database. Changing models requires identical vectors for the text test. Accepts a browser session or a Bearer account or personal API key.",
         "operationId": "patchVectorDatabase",
         "parameters": [
           {
@@ -13028,7 +13418,7 @@
     },
     "/v1/flexible-vector-databases/{databaseID}/documents": {
       "get": {
-        "description": "Returns documents stored in a vector database with optional pagination.",
+        "description": "Returns documents stored in a vector database with optional pagination. Accepts a browser session or a Bearer account or personal API key.",
         "operationId": "getVectorDatabaseDocuments",
         "parameters": [
           {
@@ -13041,7 +13431,7 @@
             }
           },
           {
-            "description": "Maximum number of documents to return",
+            "description": "Documents per page (default 50, maximum 200)",
             "in": "query",
             "name": "limit",
             "required": false,
@@ -13053,6 +13443,15 @@
             "description": "Pagination cursor from a previous response",
             "in": "query",
             "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Return only chunks belonging to this document",
+            "in": "query",
+            "name": "parent_document_id",
             "required": false,
             "schema": {
               "type": "string"
@@ -13112,9 +13511,233 @@
         ]
       }
     },
+    "/v1/flexible-vector-databases/{databaseID}/documents/{documentID}": {
+      "delete": {
+        "description": "",
+        "operationId": "",
+        "parameters": [
+          {
+            "description": "Vector database ID",
+            "in": "path",
+            "name": "databaseID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Document ID",
+            "in": "path",
+            "name": "documentID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Delete an indexed document",
+        "tags": [
+          "Vector Databases"
+        ]
+      },
+      "get": {
+        "description": "",
+        "operationId": "",
+        "parameters": [
+          {
+            "description": "Vector database ID",
+            "in": "path",
+            "name": "databaseID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Document ID",
+            "in": "path",
+            "name": "documentID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListedDocumentResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Read an indexed document",
+        "tags": [
+          "Vector Databases"
+        ]
+      },
+      "put": {
+        "description": "Replaces the complete document and recomputes its embedding. The path ID identifies the document.",
+        "operationId": "",
+        "parameters": [
+          {
+            "description": "Vector database ID",
+            "in": "path",
+            "name": "databaseID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Document ID",
+            "in": "path",
+            "name": "documentID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IndexDocumentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "format": "int32",
+                    "type": "integer"
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Create or replace an indexed document",
+        "tags": [
+          "Vector Databases"
+        ]
+      }
+    },
+    "/v1/flexible-vector-databases/{databaseID}/documents/{documentID}/chunks": {
+      "delete": {
+        "description": "",
+        "operationId": "",
+        "parameters": [
+          {
+            "description": "Vector database ID",
+            "in": "path",
+            "name": "databaseID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Parent document ID",
+            "in": "path",
+            "name": "documentID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Delete every chunk of a document",
+        "tags": [
+          "Vector Databases"
+        ]
+      }
+    },
     "/v1/flexible-vector-databases/{databaseID}/index-direct": {
       "post": {
-        "description": "Indexes documents into a vector database synchronously.",
+        "description": "Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.",
         "operationId": "postVectorDatabaseIndexDirect",
         "parameters": [
           {
@@ -13196,7 +13819,7 @@
     },
     "/v1/flexible-vector-databases/{databaseID}/index-jobs": {
       "post": {
-        "description": "Enqueues documents for asynchronous indexing into a vector database.",
+        "description": "Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.",
         "operationId": "postVectorDatabaseIndexJobs",
         "parameters": [
           {
@@ -13277,7 +13900,7 @@
     },
     "/v1/flexible-vector-databases/{databaseID}/index-jobs/{jobID}": {
       "get": {
-        "description": "Returns the status of an asynchronous index job.",
+        "description": "Returns the status of an asynchronous index job. Accepts a browser session or a Bearer account or personal API key.",
         "operationId": "getVectorDatabaseIndexJob",
         "parameters": [
           {
@@ -13364,7 +13987,7 @@
     },
     "/v1/flexible-vector-databases/{databaseID}/recommend": {
       "post": {
-        "description": "Returns recommended documents for a recommend token.",
+        "description": "Returns recommended documents for a recommend token. Accepts a browser session or a Bearer account or personal API key.",
         "operationId": "postVectorDatabaseRecommend",
         "parameters": [
           {
@@ -13442,7 +14065,7 @@
     },
     "/v1/flexible-vector-databases/{databaseID}/search": {
       "post": {
-        "description": "Searches a vector database by query text and/or image URL.",
+        "description": "Searches a vector database by query text and/or image URL. Accepts a browser session or a Bearer account or personal API key.",
         "operationId": "postVectorDatabaseSearch",
         "parameters": [
           {
@@ -13520,7 +14143,7 @@
     },
     "/v1/flexible-vector-databases/{databaseID}/view-element": {
       "post": {
-        "description": "Records a view for a document and returns a recommend token.",
+        "description": "Records a view for a document and returns a recommend token. Accepts a browser session or a Bearer account or personal API key.",
         "operationId": "postVectorDatabaseViewElement",
         "parameters": [
           {
@@ -16119,6 +16742,136 @@
         ]
       }
     },
+    "/v1/motions/generations": {
+      "post": {
+        "description": "Account-owned serving name or instance UUID. Provide a text prompt, Kimodo kinematic constraints, or both. Generates one SOMA-77 animation as BVH at 30 fps. Duration is 30 to 300 frames and defaults to 120. JSON requests are limited to 2 MiB.",
+        "operationId": "postV1MotionGeneration",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Execution.MotionGenerationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Execution.MotionGenerationResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Generate skeletal motion with NVIDIA Kimodo",
+        "tags": [
+          "AI Inference"
+        ]
+      }
+    },
     "/v1/notifications": {
       "get": {
         "description": "Returns notifications for the authenticated account, newest first.",
@@ -16585,7 +17338,7 @@
     },
     "/v1/public/endpoints": {
       "get": {
-        "description": "Returns all publicly available model-serving endpoints and their token or audio-duration prices. No authentication required.",
+        "description": "Returns public model-serving endpoints, their prices and regions. Region is null if unspecified. No authentication required.",
         "operationId": "getV1PublicEndpoints",
         "responses": {
           "200": {
@@ -17472,8 +18225,34 @@
         ]
       },
       "post": {
-        "description": "Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when \"stream\": true.",
+        "description": "Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when \"stream\": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.",
         "operationId": "postV1Responses",
+        "parameters": [
+          {
+            "description": "Set true to redact user, developer and tool text before every model call. System and assistant messages, including tool-call arguments, stay intact. Privacy filter failures stop inference.",
+            "in": "header",
+            "name": "x-paranoid",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Choose redacted (default) or mask; mask returns request-local substitutions",
+            "in": "header",
+            "name": "x-paranoid-mode",
+            "required": false,
+            "schema": {
+              "default": "redacted",
+              "enum": [
+                "redacted",
+                "mask"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -17516,6 +18295,36 @@
             },
             "description": "Unauthorized"
           },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "502": {
             "content": {
               "application/json": {
@@ -17525,6 +18334,26 @@
               }
             },
             "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
           }
         },
         "security": [
@@ -17543,8 +18372,34 @@
     },
     "/v1/responses/compact": {
       "post": {
-        "description": "Compresses a conversation history into a compact representation for context management. Accepts Bearer access tokens or API keys.",
+        "description": "Compresses a conversation history into a compact representation for context management. Accepts Bearer access tokens or API keys. User message content can include input_file parts with filename and base64 file_data.",
         "operationId": "postV1ResponsesCompact",
+        "parameters": [
+          {
+            "description": "Set true to redact user, developer and tool text before every model call. System and assistant messages, including tool-call arguments, stay intact. Privacy filter failures stop inference.",
+            "in": "header",
+            "name": "x-paranoid",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Choose redacted (default) or mask; mask returns request-local substitutions",
+            "in": "header",
+            "name": "x-paranoid-mode",
+            "required": false,
+            "schema": {
+              "default": "redacted",
+              "enum": [
+                "redacted",
+                "mask"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -17587,6 +18442,36 @@
             },
             "description": "Unauthorized"
           },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "502": {
             "content": {
               "application/json": {
@@ -17596,6 +18481,26 @@
               }
             },
             "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
           }
         },
         "security": [
@@ -21566,16 +22471,10 @@
       "name": "Agent"
     },
     {
-      "name": "Connectors"
-    },
-    {
-      "name": "Automations"
+      "name": "tutorial"
     },
     {
       "name": "Shared Capacity"
-    },
-    {
-      "name": "tutorial"
     }
   ]
 }

@@ -177,6 +177,87 @@ func (e ServiceVideoJobResultStatus) Valid() bool {
 	}
 }
 
+// Defines values for ServiceHealthReportStatus.
+const (
+	ServiceHealthReportStatusDOWN ServiceHealthReportStatus = "DOWN"
+	ServiceHealthReportStatusUP   ServiceHealthReportStatus = "UP"
+)
+
+// Valid indicates whether the value is a known member of the ServiceHealthReportStatus enum.
+func (e ServiceHealthReportStatus) Valid() bool {
+	switch e {
+	case ServiceHealthReportStatusDOWN:
+		return true
+	case ServiceHealthReportStatusUP:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ServiceHealthStatusChecks.
+const (
+	ServiceHealthStatusChecksDOWN    ServiceHealthStatusChecks = "DOWN"
+	ServiceHealthStatusChecksUNKNOWN ServiceHealthStatusChecks = "UNKNOWN"
+	ServiceHealthStatusChecksUP      ServiceHealthStatusChecks = "UP"
+)
+
+// Valid indicates whether the value is a known member of the ServiceHealthStatusChecks enum.
+func (e ServiceHealthStatusChecks) Valid() bool {
+	switch e {
+	case ServiceHealthStatusChecksDOWN:
+		return true
+	case ServiceHealthStatusChecksUNKNOWN:
+		return true
+	case ServiceHealthStatusChecksUP:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ServiceHealthStatusStatus.
+const (
+	ServiceHealthStatusStatusDISABLED ServiceHealthStatusStatus = "DISABLED"
+	ServiceHealthStatusStatusDOWN     ServiceHealthStatusStatus = "DOWN"
+	ServiceHealthStatusStatusUNKNOWN  ServiceHealthStatusStatus = "UNKNOWN"
+	ServiceHealthStatusStatusUP       ServiceHealthStatusStatus = "UP"
+)
+
+// Valid indicates whether the value is a known member of the ServiceHealthStatusStatus enum.
+func (e ServiceHealthStatusStatus) Valid() bool {
+	switch e {
+	case ServiceHealthStatusStatusDISABLED:
+		return true
+	case ServiceHealthStatusStatusDOWN:
+		return true
+	case ServiceHealthStatusStatusUNKNOWN:
+		return true
+	case ServiceHealthStatusStatusUP:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PostV1ChatCompletionsParamsXParanoidMode.
+const (
+	PostV1ChatCompletionsParamsXParanoidModeMask     PostV1ChatCompletionsParamsXParanoidMode = "mask"
+	PostV1ChatCompletionsParamsXParanoidModeRedacted PostV1ChatCompletionsParamsXParanoidMode = "redacted"
+)
+
+// Valid indicates whether the value is a known member of the PostV1ChatCompletionsParamsXParanoidMode enum.
+func (e PostV1ChatCompletionsParamsXParanoidMode) Valid() bool {
+	switch e {
+	case PostV1ChatCompletionsParamsXParanoidModeMask:
+		return true
+	case PostV1ChatCompletionsParamsXParanoidModeRedacted:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetInstanceUsageParamsRange.
 const (
 	N24h GetInstanceUsageParamsRange = "24h"
@@ -192,6 +273,42 @@ func (e GetInstanceUsageParamsRange) Valid() bool {
 	case N30d:
 		return true
 	case N7d:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PostV1ResponsesParamsXParanoidMode.
+const (
+	PostV1ResponsesParamsXParanoidModeMask     PostV1ResponsesParamsXParanoidMode = "mask"
+	PostV1ResponsesParamsXParanoidModeRedacted PostV1ResponsesParamsXParanoidMode = "redacted"
+)
+
+// Valid indicates whether the value is a known member of the PostV1ResponsesParamsXParanoidMode enum.
+func (e PostV1ResponsesParamsXParanoidMode) Valid() bool {
+	switch e {
+	case PostV1ResponsesParamsXParanoidModeMask:
+		return true
+	case PostV1ResponsesParamsXParanoidModeRedacted:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PostV1ResponsesCompactParamsXParanoidMode.
+const (
+	PostV1ResponsesCompactParamsXParanoidModeMask     PostV1ResponsesCompactParamsXParanoidMode = "mask"
+	PostV1ResponsesCompactParamsXParanoidModeRedacted PostV1ResponsesCompactParamsXParanoidMode = "redacted"
+)
+
+// Valid indicates whether the value is a known member of the PostV1ResponsesCompactParamsXParanoidMode enum.
+func (e PostV1ResponsesCompactParamsXParanoidMode) Valid() bool {
+	switch e {
+	case PostV1ResponsesCompactParamsXParanoidModeMask:
+		return true
+	case PostV1ResponsesCompactParamsXParanoidModeRedacted:
 		return true
 	default:
 		return false
@@ -506,8 +623,10 @@ type AcceptInvitationRequest struct {
 
 // AccountBalanceResponse defines model for AccountBalanceResponse.
 type AccountBalanceResponse struct {
-	AccountId *string  `json:"account_id,omitempty"`
-	Balance   *float32 `json:"balance,omitempty"`
+	AccountId          *string  `json:"account_id,omitempty"`
+	AiCredits          *float32 `json:"ai_credits,omitempty"`
+	AiCreditsRemaining *float32 `json:"ai_credits_remaining,omitempty"`
+	Balance            *float32 `json:"balance,omitempty"`
 }
 
 // AccountListResponse defines model for AccountListResponse.
@@ -552,6 +671,11 @@ type AddAccountMemberRequest struct {
 	Role  *string `json:"role,omitempty"`
 }
 
+// ApiKeyDescriptionRequest defines model for ApiKeyDescriptionRequest.
+type ApiKeyDescriptionRequest struct {
+	Description *string `json:"description,omitempty"`
+}
+
 // ApiKeyListResponse defines model for ApiKeyListResponse.
 type ApiKeyListResponse struct {
 	ApiKeys *[]ApiKeyResponse `json:"api_keys,omitempty"`
@@ -560,8 +684,10 @@ type ApiKeyListResponse struct {
 // ApiKeyResponse defines model for ApiKeyResponse.
 type ApiKeyResponse struct {
 	CreatedAt    *string `json:"created_at,omitempty"`
+	Description  *string `json:"description,omitempty"`
 	Id           *string `json:"id,omitempty"`
 	KeyPrefix    *string `json:"key_prefix,omitempty"`
+	LastUsedAt   *string `json:"last_used_at,omitempty"`
 	PlaintextKey *string `json:"plaintext_key,omitempty"`
 	RevokedAt    *string `json:"revoked_at,omitempty"`
 }
@@ -649,6 +775,141 @@ type CatalogGPUResponse struct {
 	VramGb                       *float32 `json:"vram_gb,omitempty"`
 }
 
+// CellGemmaAssayGenes defines model for CellGemmaAssayGenes.
+type CellGemmaAssayGenes struct {
+	Assay *string   `json:"assay,omitempty"`
+	Genes *[]string `json:"genes,omitempty"`
+}
+
+// CellGemmaAssayRequest defines model for CellGemmaAssayRequest.
+type CellGemmaAssayRequest struct {
+	Assay          string                  `json:"assay"`
+	Control        CellgemmaControlInput   `json:"control"`
+	IncludeProfile *bool                   `json:"include_profile,omitempty"`
+	Model          string                  `json:"model"`
+	Perturbations  []CellgemmaPerturbation `json:"perturbations"`
+	TargetGenes    *[]string               `json:"target_genes,omitempty"`
+}
+
+// CellGemmaPredictionRequest defines model for CellGemmaPredictionRequest.
+type CellGemmaPredictionRequest struct {
+	ConcentrationUm *float32 `json:"concentration_um,omitempty"`
+	IncludeProfile  *bool    `json:"include_profile,omitempty"`
+
+	// Model Account-owned CellGemma deployment UUID.
+	Model       string    `json:"model"`
+	Name        *string   `json:"name,omitempty"`
+	Smiles      *string   `json:"smiles,omitempty"`
+	TargetGenes *[]string `json:"target_genes,omitempty"`
+}
+
+// CellgemmaAssay defines model for Cellgemma.Assay.
+type CellgemmaAssay struct {
+	Controls           *[]CellgemmaControlOption `json:"controls,omitempty"`
+	GeneCount          *int                      `json:"gene_count,omitempty"`
+	Id                 *string                   `json:"id,omitempty"`
+	Kind               *string                   `json:"kind,omitempty"`
+	Label              *string                   `json:"label,omitempty"`
+	MaxPerturbations   *int                      `json:"max_perturbations,omitempty"`
+	NormalizationDepth *int                      `json:"normalization_depth,omitempty"`
+}
+
+// CellgemmaCatalog defines model for Cellgemma.Catalog.
+type CellgemmaCatalog struct {
+	Assays                    *[]CellgemmaAssay            `json:"assays,omitempty"`
+	CellIndex                 *int                         `json:"cell_index,omitempty"`
+	CellLine                  *string                      `json:"cell_line,omitempty"`
+	ConcentrationUm           *float32                     `json:"concentration_um,omitempty"`
+	Dataset                   *string                      `json:"dataset,omitempty"`
+	Deployments               *[]CellgemmaDeployment       `json:"deployments,omitempty"`
+	Experiments               *[]CellgemmaExperimentOption `json:"experiments,omitempty"`
+	Model                     *string                      `json:"model,omitempty"`
+	Presets                   *[]CellgemmaPreset           `json:"presets,omitempty"`
+	SupportsExpressionProfile *bool                        `json:"supports_expression_profile,omitempty"`
+}
+
+// CellgemmaControlInput defines model for Cellgemma.ControlInput.
+type CellgemmaControlInput struct {
+	CellLine   *string             `json:"cell_line,omitempty"`
+	Expression *map[string]float32 `json:"expression,omitempty"`
+	Id         *string             `json:"id,omitempty"`
+}
+
+// CellgemmaControlOption defines model for Cellgemma.ControlOption.
+type CellgemmaControlOption struct {
+	CellLine        *string `json:"cell_line,omitempty"`
+	Id              *string `json:"id,omitempty"`
+	SourceReference *string `json:"source_reference,omitempty"`
+}
+
+// CellgemmaDeployment defines model for Cellgemma.Deployment.
+type CellgemmaDeployment struct {
+	Id    *string `json:"id,omitempty"`
+	Label *string `json:"label,omitempty"`
+	State *string `json:"state,omitempty"`
+}
+
+// CellgemmaExperimentOption defines model for Cellgemma.ExperimentOption.
+type CellgemmaExperimentOption struct {
+	CellIndex       *int               `json:"cell_index,omitempty"`
+	CellLine        *string            `json:"cell_line,omitempty"`
+	ConcentrationUm *float32           `json:"concentration_um,omitempty"`
+	Dataset         *string            `json:"dataset,omitempty"`
+	GeneCount       *int               `json:"gene_count,omitempty"`
+	Kind            *string            `json:"kind,omitempty"`
+	Model           *string            `json:"model,omitempty"`
+	Presets         *[]CellgemmaPreset `json:"presets,omitempty"`
+}
+
+// CellgemmaGeneChange defines model for Cellgemma.GeneChange.
+type CellgemmaGeneChange struct {
+	ControlExpression   *float32 `json:"control_expression,omitempty"`
+	DeltaLogExpression  *float32 `json:"delta_log_expression,omitempty"`
+	Gene                *string  `json:"gene,omitempty"`
+	PredictedExpression *float32 `json:"predicted_expression,omitempty"`
+}
+
+// CellgemmaGeneExpression defines model for Cellgemma.GeneExpression.
+type CellgemmaGeneExpression struct {
+	BaselineExpression  *float32 `json:"baseline_expression,omitempty"`
+	ControlExpression   *float32 `json:"control_expression,omitempty"`
+	DeltaLogExpression  *float32 `json:"delta_log_expression,omitempty"`
+	Gene                *string  `json:"gene,omitempty"`
+	MeanShift           *float32 `json:"mean_shift,omitempty"`
+	ModelEmitted        *bool    `json:"model_emitted,omitempty"`
+	ModelResidual       *float32 `json:"model_residual,omitempty"`
+	PredictedExpression *float32 `json:"predicted_expression,omitempty"`
+}
+
+// CellgemmaPerturbation defines model for Cellgemma.Perturbation.
+type CellgemmaPerturbation struct {
+	Gene   *string `json:"gene,omitempty"`
+	Name   *string `json:"name,omitempty"`
+	Smiles *string `json:"smiles,omitempty"`
+}
+
+// CellgemmaPrediction defines model for Cellgemma.Prediction.
+type CellgemmaPrediction struct {
+	CellIndex           *int                       `json:"cell_index,omitempty"`
+	CellLine            *string                    `json:"cell_line,omitempty"`
+	CompletionTruncated *bool                      `json:"completion_truncated,omitempty"`
+	ConcentrationUm     *float32                   `json:"concentration_um,omitempty"`
+	ControlId           *string                    `json:"control_id,omitempty"`
+	ControlSource       *string                    `json:"control_source,omitempty"`
+	Dataset             *string                    `json:"dataset,omitempty"`
+	ExpressionProfile   *[]CellgemmaGeneExpression `json:"expression_profile,omitempty"`
+	Genes               *[]CellgemmaGeneChange     `json:"genes,omitempty"`
+	Model               *string                    `json:"model,omitempty"`
+	Preset              *string                    `json:"preset,omitempty"`
+	TargetExpression    *[]CellgemmaGeneExpression `json:"target_expression,omitempty"`
+}
+
+// CellgemmaPreset defines model for Cellgemma.Preset.
+type CellgemmaPreset struct {
+	Id   *string `json:"id,omitempty"`
+	Name *string `json:"name,omitempty"`
+}
+
 // ChangePasswordRequest defines model for ChangePasswordRequest.
 type ChangePasswordRequest struct {
 	CurrentPassword string `json:"current_password"`
@@ -667,15 +928,16 @@ type ChatMessageEnvelope struct {
 
 // ChatRequestEnvelope defines model for ChatRequestEnvelope.
 type ChatRequestEnvelope struct {
-	Firewall    *string                `json:"firewall,omitempty"`
-	MaxTokens   *int                   `json:"max_tokens,omitempty"`
-	Messages    *[]ChatMessageEnvelope `json:"messages,omitempty"`
-	Modalities  *[]string              `json:"modalities,omitempty"`
-	Model       *string                `json:"model,omitempty"`
-	Speaker     *string                `json:"speaker,omitempty"`
-	Stream      *bool                  `json:"stream,omitempty"`
-	Temperature *float32               `json:"temperature,omitempty"`
-	TopP        *float32               `json:"top_p,omitempty"`
+	Firewall    *string                   `json:"firewall,omitempty"`
+	MaxTokens   *int                      `json:"max_tokens,omitempty"`
+	Messages    *[]ChatMessageEnvelope    `json:"messages,omitempty"`
+	Modalities  *[]string                 `json:"modalities,omitempty"`
+	Model       *string                   `json:"model,omitempty"`
+	Speaker     *string                   `json:"speaker,omitempty"`
+	Stream      *bool                     `json:"stream,omitempty"`
+	Temperature *float32                  `json:"temperature,omitempty"`
+	Tools       *[]map[string]interface{} `json:"tools,omitempty"`
+	TopP        *float32                  `json:"top_p,omitempty"`
 }
 
 // ChatToolCallEnvelope defines model for ChatToolCallEnvelope.
@@ -702,6 +964,11 @@ type CheckoutSessionResponse struct {
 type ConfirmTotpEnrollmentRequest struct {
 	Code   string `json:"code"`
 	Secret string `json:"secret"`
+}
+
+// CreateAPIKeyRequest defines model for CreateAPIKeyRequest.
+type CreateAPIKeyRequest struct {
+	Description *string `json:"description,omitempty"`
 }
 
 // CreateAccountRequest defines model for CreateAccountRequest.
@@ -1078,6 +1345,30 @@ type ExecutionForecastResponse struct {
 	QuantileLevels *[]float32                     `json:"quantile_levels,omitempty"`
 }
 
+// ExecutionMotionGenerationRequest defines model for Execution.MotionGenerationRequest.
+type ExecutionMotionGenerationRequest struct {
+	Constraints *[]map[string]interface{} `json:"constraints,omitempty"`
+	Frames      *int                      `json:"frames,omitempty"`
+
+	// Model Example: animator
+	Model string `json:"model"`
+
+	// Prompt Example: A person walks forward and turns left.
+	Prompt *string `json:"prompt,omitempty"`
+	Seed   *int    `json:"seed,omitempty"`
+}
+
+// ExecutionMotionGenerationResponse defines model for Execution.MotionGenerationResponse.
+type ExecutionMotionGenerationResponse struct {
+	Bvh *string `json:"bvh,omitempty"`
+
+	// Fps Example: 30
+	Fps    *int    `json:"fps,omitempty"`
+	Frames *int    `json:"frames,omitempty"`
+	Model  *string `json:"model,omitempty"`
+	Seed   *int    `json:"seed,omitempty"`
+}
+
 // ExecutionSystemOneRequest Request up to 32 MiB and depth 64, with at most 1 MiB of original JSON excluding only the top-level images value; at most 64 questions. Each instructions/criteria value is bounded to 64 KiB of JSON. Images require Qwen3.5-9B, DiffusionGemma, Clef or Clef Flash; Nimble rejects images. Nested media inputs and unknown fields are rejected.
 type ExecutionSystemOneRequest struct {
 	// Images Inline images only, in attachment order. At most 5 MiB decoded and 16 million pixels each. Runtime validates actual image content and its declared MIME type. Remote and file URLs, malformed base64 and null are rejected.
@@ -1357,6 +1648,7 @@ type IndexDocumentSourceRequest struct {
 
 // IndexDocumentsRequest defines model for IndexDocumentsRequest.
 type IndexDocumentsRequest struct {
+	Chunking  *VectordbChunkingConfig `json:"chunking,omitempty"`
 	Documents *[]IndexDocumentRequest `json:"documents,omitempty"`
 }
 
@@ -1527,11 +1819,13 @@ type ListUserVariantsResponse struct {
 
 // ListedDocumentResponse defines model for ListedDocumentResponse.
 type ListedDocumentResponse struct {
-	Content   *string                  `json:"content,omitempty"`
-	Id        *string                  `json:"id,omitempty"`
-	Metadata  *map[string]string       `json:"metadata,omitempty"`
-	Source    *SearchHitSourceResponse `json:"source,omitempty"`
-	UpdatedAt *string                  `json:"updated_at,omitempty"`
+	ChunkIndex       *int                     `json:"chunk_index,omitempty"`
+	Content          *string                  `json:"content,omitempty"`
+	Id               *string                  `json:"id,omitempty"`
+	Metadata         *map[string]string       `json:"metadata,omitempty"`
+	ParentDocumentId *string                  `json:"parent_document_id,omitempty"`
+	Source           *SearchHitSourceResponse `json:"source,omitempty"`
+	UpdatedAt        *string                  `json:"updated_at,omitempty"`
 }
 
 // LoginRequest defines model for LoginRequest.
@@ -1539,6 +1833,7 @@ type LoginRequest struct {
 	CfTurnstileResponse *string `json:"cf_turnstile_response,omitempty"`
 	Email               string  `json:"email"`
 	Password            string  `json:"password"`
+	PreferPasskey       *bool   `json:"prefer_passkey,omitempty"`
 	TotpCode            *string `json:"totp_code,omitempty"`
 }
 
@@ -1763,15 +2058,17 @@ type ProtocolContextManagement struct {
 
 // PublicEndpointPriceResponse defines model for PublicEndpointPriceResponse.
 type PublicEndpointPriceResponse struct {
-	AudioPerHourEur     *float32 `json:"audio_per_hour_eur,omitempty"`
-	InputPerMillionEur  *float32 `json:"input_per_million_eur,omitempty"`
-	OutputPerMillionEur *float32 `json:"output_per_million_eur,omitempty"`
+	AudioPerHourEur          *float32 `json:"audio_per_hour_eur,omitempty"`
+	CachedInputPerMillionEur *float32 `json:"cached_input_per_million_eur,omitempty"`
+	InputPerMillionEur       *float32 `json:"input_per_million_eur,omitempty"`
+	OutputPerMillionEur      *float32 `json:"output_per_million_eur,omitempty"`
 }
 
 // PublicEndpointResponse defines model for PublicEndpointResponse.
 type PublicEndpointResponse struct {
-	Name  *string                      `json:"name,omitempty"`
-	Price *PublicEndpointPriceResponse `json:"price,omitempty"`
+	Name   *string                      `json:"name,omitempty"`
+	Price  *PublicEndpointPriceResponse `json:"price,omitempty"`
+	Region *string                      `json:"region,omitempty"`
 }
 
 // PublicEndpointsResponse defines model for PublicEndpointsResponse.
@@ -2108,11 +2405,13 @@ type ScheduleRuleResponse struct {
 
 // SearchHitResponse defines model for SearchHitResponse.
 type SearchHitResponse struct {
-	Content  *string                  `json:"content,omitempty"`
-	Id       *string                  `json:"id,omitempty"`
-	Metadata *map[string]string       `json:"metadata,omitempty"`
-	Score    *float32                 `json:"score,omitempty"`
-	Source   *SearchHitSourceResponse `json:"source,omitempty"`
+	ChunkIndex       *int                     `json:"chunk_index,omitempty"`
+	Content          *string                  `json:"content,omitempty"`
+	Id               *string                  `json:"id,omitempty"`
+	Metadata         *map[string]string       `json:"metadata,omitempty"`
+	ParentDocumentId *string                  `json:"parent_document_id,omitempty"`
+	Score            *float32                 `json:"score,omitempty"`
+	Source           *SearchHitSourceResponse `json:"source,omitempty"`
 }
 
 // SearchHitSourceResponse defines model for SearchHitSourceResponse.
@@ -2219,30 +2518,75 @@ type ServiceVideoJobResult struct {
 // ServiceVideoJobResultStatus defines model for ServiceVideoJobResult.Status.
 type ServiceVideoJobResultStatus string
 
+// ServiceHealthReport defines model for ServiceHealthReport.
+type ServiceHealthReport struct {
+	Services struct {
+		Account       ServiceHealthStatus `json:"account"`
+		Audit         ServiceHealthStatus `json:"audit"`
+		Auth          ServiceHealthStatus `json:"auth"`
+		Billing       ServiceHealthStatus `json:"billing"`
+		Firewall      ServiceHealthStatus `json:"firewall"`
+		Hpcprovider   ServiceHealthStatus `json:"hpcprovider"`
+		Inference     ServiceHealthStatus `json:"inference"`
+		Notifications ServiceHealthStatus `json:"notifications"`
+		Selfagent     ServiceHealthStatus `json:"selfagent"`
+		Storage       ServiceHealthStatus `json:"storage"`
+		Templates     ServiceHealthStatus `json:"templates"`
+		Tools         ServiceHealthStatus `json:"tools"`
+		Vectordb      ServiceHealthStatus `json:"vectordb"`
+	} `json:"services"`
+
+	// Status UP only when every configured service is UP. Optional unconfigured services are DISABLED and do not affect the aggregate.
+	Status ServiceHealthReportStatus `json:"status"`
+}
+
+// ServiceHealthReportStatus UP only when every configured service is UP. Optional unconfigured services are DISABLED and do not affect the aggregate.
+type ServiceHealthReportStatus string
+
+// ServiceHealthStatus defines model for ServiceHealthStatus.
+type ServiceHealthStatus struct {
+	// Checks gRPC call status under grpc, plus dependency statuses using local dependency names. Business-service aliases are omitted.
+	Checks map[string]ServiceHealthStatusChecks `json:"checks"`
+
+	// LatencyMs Elapsed time for the service health call, in milliseconds. Zero for unconfigured services.
+	LatencyMs int64 `json:"latency_ms"`
+
+	// Status DOWN for a failed dependency or RPC failure/timeout; UNKNOWN when standard health is unsupported or the overall snapshot is missing/invalid; DISABLED for an unconfigured optional service.
+	Status ServiceHealthStatusStatus `json:"status"`
+}
+
+// ServiceHealthStatusChecks defines model for ServiceHealthStatus.Checks.
+type ServiceHealthStatusChecks string
+
+// ServiceHealthStatusStatus DOWN for a failed dependency or RPC failure/timeout; UNKNOWN when standard health is unsupported or the overall snapshot is missing/invalid; DISABLED for an unconfigured optional service.
+type ServiceHealthStatusStatus string
+
 // ServingEndpointResponse defines model for ServingEndpointResponse.
 type ServingEndpointResponse struct {
-	CreatedAt                 *string                    `json:"created_at,omitempty"`
-	DisplayName               *string                    `json:"display_name,omitempty"`
-	Enabled                   *bool                      `json:"enabled,omitempty"`
-	EndpointType              *string                    `json:"endpoint_type,omitempty"`
-	Id                        *string                    `json:"id,omitempty"`
-	ModelIds                  *[]string                  `json:"model_ids,omitempty"`
-	Name                      *string                    `json:"name,omitempty"`
-	Providers                 *[]ServingProviderResponse `json:"providers,omitempty"`
-	PublicAudioPerHourEur     *float32                   `json:"public_audio_per_hour_eur,omitempty"`
-	PublicInputPerMillionEur  *float32                   `json:"public_input_per_million_eur,omitempty"`
-	PublicOutputPerMillionEur *float32                   `json:"public_output_per_million_eur,omitempty"`
-	RealtimeMode              *string                    `json:"realtime_mode,omitempty"`
-	RealtimeProfile           *string                    `json:"realtime_profile,omitempty"`
-	State                     *string                    `json:"state,omitempty"`
-	SupportedProtocols        *[]string                  `json:"supported_protocols,omitempty"`
-	SupportsDuplex            *bool                      `json:"supports_duplex,omitempty"`
-	SupportsRealtime          *bool                      `json:"supports_realtime,omitempty"`
-	SupportsServerVad         *bool                      `json:"supports_server_vad,omitempty"`
-	SupportsThinking          *bool                      `json:"supports_thinking,omitempty"`
-	Targets                   *[]ServingTargetResponse   `json:"targets,omitempty"`
-	UpdatedAt                 *string                    `json:"updated_at,omitempty"`
-	WorkloadKind              *string                    `json:"workload_kind,omitempty"`
+	CreatedAt                      *string                    `json:"created_at,omitempty"`
+	DisplayName                    *string                    `json:"display_name,omitempty"`
+	Enabled                        *bool                      `json:"enabled,omitempty"`
+	EndpointType                   *string                    `json:"endpoint_type,omitempty"`
+	Id                             *string                    `json:"id,omitempty"`
+	ModelIds                       *[]string                  `json:"model_ids,omitempty"`
+	Name                           *string                    `json:"name,omitempty"`
+	Providers                      *[]ServingProviderResponse `json:"providers,omitempty"`
+	PublicAudioPerHourEur          *float32                   `json:"public_audio_per_hour_eur,omitempty"`
+	PublicCachedInputPerMillionEur *float32                   `json:"public_cached_input_per_million_eur,omitempty"`
+	PublicInputPerMillionEur       *float32                   `json:"public_input_per_million_eur,omitempty"`
+	PublicOutputPerMillionEur      *float32                   `json:"public_output_per_million_eur,omitempty"`
+	PublicRegion                   *string                    `json:"public_region,omitempty"`
+	RealtimeMode                   *string                    `json:"realtime_mode,omitempty"`
+	RealtimeProfile                *string                    `json:"realtime_profile,omitempty"`
+	State                          *string                    `json:"state,omitempty"`
+	SupportedProtocols             *[]string                  `json:"supported_protocols,omitempty"`
+	SupportsDuplex                 *bool                      `json:"supports_duplex,omitempty"`
+	SupportsRealtime               *bool                      `json:"supports_realtime,omitempty"`
+	SupportsServerVad              *bool                      `json:"supports_server_vad,omitempty"`
+	SupportsThinking               *bool                      `json:"supports_thinking,omitempty"`
+	Targets                        *[]ServingTargetResponse   `json:"targets,omitempty"`
+	UpdatedAt                      *string                    `json:"updated_at,omitempty"`
+	WorkloadKind                   *string                    `json:"workload_kind,omitempty"`
 }
 
 // ServingProviderResponse defines model for ServingProviderResponse.
@@ -2755,6 +3099,12 @@ type VectorDatabaseResponse struct {
 	UpdatedAt            *string `json:"updated_at,omitempty"`
 }
 
+// VectordbChunkingConfig defines model for Vectordb.ChunkingConfig.
+type VectordbChunkingConfig struct {
+	Overlap *int `json:"overlap,omitempty"`
+	Size    *int `json:"size,omitempty"`
+}
+
 // VerifyEmailResponse defines model for VerifyEmailResponse.
 type VerifyEmailResponse struct {
 	Email  *string `json:"email,omitempty"`
@@ -2860,12 +3210,6 @@ type GetAuthVerifyEmailParams struct {
 	Token string `form:"token" json:"token"`
 }
 
-// PostV1AutomationsJSONBody defines parameters for PostV1Automations.
-type PostV1AutomationsJSONBody interface{}
-
-// PatchV1AutomationsAutomationIDJSONBody defines parameters for PatchV1AutomationsAutomationID.
-type PatchV1AutomationsAutomationIDJSONBody interface{}
-
 // PostBillingCheckoutParams defines parameters for PostBillingCheckout.
 type PostBillingCheckoutParams struct {
 	// IdempotencyKey Checkout idempotency key
@@ -2899,19 +3243,28 @@ type PostV1BiomolecularJobParams struct {
 	IdempotencyKey *string `json:"Idempotency-Key,omitempty"`
 }
 
-// PostV1ConnectorsJSONBody defines parameters for PostV1Connectors.
-type PostV1ConnectorsJSONBody interface{}
+// PostV1ChatCompletionsParams defines parameters for PostV1ChatCompletions.
+type PostV1ChatCompletionsParams struct {
+	// XParanoid Set true to redact user, developer and tool text before every model call. System and assistant messages, including tool-call arguments, stay intact. Privacy filter failures stop inference.
+	XParanoid *bool `json:"x-paranoid,omitempty"`
 
-// PatchV1ConnectorsConnectorIDJSONBody defines parameters for PatchV1ConnectorsConnectorID.
-type PatchV1ConnectorsConnectorIDJSONBody interface{}
+	// XParanoidMode Choose redacted (default) or mask; mask returns request-local substitutions
+	XParanoidMode *PostV1ChatCompletionsParamsXParanoidMode `json:"x-paranoid-mode,omitempty"`
+}
+
+// PostV1ChatCompletionsParamsXParanoidMode defines parameters for PostV1ChatCompletions.
+type PostV1ChatCompletionsParamsXParanoidMode string
 
 // GetVectorDatabaseDocumentsParams defines parameters for GetVectorDatabaseDocuments.
 type GetVectorDatabaseDocumentsParams struct {
-	// Limit Maximum number of documents to return
+	// Limit Documents per page (default 50, maximum 200)
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
 	// Cursor Pagination cursor from a previous response
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// ParentDocumentId Return only chunks belonging to this document
+	ParentDocumentId *string `form:"parent_document_id,omitempty" json:"parent_document_id,omitempty"`
 }
 
 // GetHuggingfaceEmbeddingsParams defines parameters for GetHuggingfaceEmbeddings.
@@ -3114,6 +3467,30 @@ type GetV1RealtimeParams struct {
 	// Autostart Auto-start the realtime session (1/true/on)
 	Autostart *string `form:"autostart,omitempty" json:"autostart,omitempty"`
 }
+
+// PostV1ResponsesParams defines parameters for PostV1Responses.
+type PostV1ResponsesParams struct {
+	// XParanoid Set true to redact user, developer and tool text before every model call. System and assistant messages, including tool-call arguments, stay intact. Privacy filter failures stop inference.
+	XParanoid *bool `json:"x-paranoid,omitempty"`
+
+	// XParanoidMode Choose redacted (default) or mask; mask returns request-local substitutions
+	XParanoidMode *PostV1ResponsesParamsXParanoidMode `json:"x-paranoid-mode,omitempty"`
+}
+
+// PostV1ResponsesParamsXParanoidMode defines parameters for PostV1Responses.
+type PostV1ResponsesParamsXParanoidMode string
+
+// PostV1ResponsesCompactParams defines parameters for PostV1ResponsesCompact.
+type PostV1ResponsesCompactParams struct {
+	// XParanoid Set true to redact user, developer and tool text before every model call. System and assistant messages, including tool-call arguments, stay intact. Privacy filter failures stop inference.
+	XParanoid *bool `json:"x-paranoid,omitempty"`
+
+	// XParanoidMode Choose redacted (default) or mask; mask returns request-local substitutions
+	XParanoidMode *PostV1ResponsesCompactParamsXParanoidMode `json:"x-paranoid-mode,omitempty"`
+}
+
+// PostV1ResponsesCompactParamsXParanoidMode defines parameters for PostV1ResponsesCompact.
+type PostV1ResponsesCompactParamsXParanoidMode string
 
 // GetV1ResponsesSessionsListParams defines parameters for GetV1ResponsesSessionsList.
 type GetV1ResponsesSessionsListParams struct {
@@ -3472,6 +3849,12 @@ type PatchAccountsCurrentMembersByUserIDJSONRequestBody = UpdateAccountMemberReq
 // PostV1AgentChatJSONRequestBody defines body for PostV1AgentChat for application/json ContentType.
 type PostV1AgentChatJSONRequestBody PostV1AgentChatJSONBody
 
+// PostApiKeysJSONRequestBody defines body for PostApiKeys for application/json ContentType.
+type PostApiKeysJSONRequestBody = CreateAPIKeyRequest
+
+// PatchApiKeysKeyIDJSONRequestBody defines body for PatchApiKeysKeyID for application/json ContentType.
+type PatchApiKeysKeyIDJSONRequestBody = ApiKeyDescriptionRequest
+
 // PostV1AudioSpeechJSONRequestBody defines body for PostV1AudioSpeech for application/json ContentType.
 type PostV1AudioSpeechJSONRequestBody = AudioSpeechRequest
 
@@ -3526,12 +3909,6 @@ type PostAuthResetPasswordJSONRequestBody = ResetPasswordRequest
 // PostAuthTotpConfirmJSONRequestBody defines body for PostAuthTotpConfirm for application/json ContentType.
 type PostAuthTotpConfirmJSONRequestBody = ConfirmTotpEnrollmentRequest
 
-// PostV1AutomationsJSONRequestBody defines body for PostV1Automations for application/json ContentType.
-type PostV1AutomationsJSONRequestBody PostV1AutomationsJSONBody
-
-// PatchV1AutomationsAutomationIDJSONRequestBody defines body for PatchV1AutomationsAutomationID for application/json ContentType.
-type PatchV1AutomationsAutomationIDJSONRequestBody PatchV1AutomationsAutomationIDJSONBody
-
 // PostBillingCheckoutJSONRequestBody defines body for PostBillingCheckout for application/json ContentType.
 type PostBillingCheckoutJSONRequestBody = CreateCheckoutSessionRequest
 
@@ -3541,14 +3918,14 @@ type PostBillingDebitJSONRequestBody = DebitBalanceRequest
 // PostV1BiomolecularJobJSONRequestBody defines body for PostV1BiomolecularJob for application/json ContentType.
 type PostV1BiomolecularJobJSONRequestBody = ServiceBiomolecularSubmitRequest
 
+// PredictCellGemmaAssayJSONRequestBody defines body for PredictCellGemmaAssay for application/json ContentType.
+type PredictCellGemmaAssayJSONRequestBody = CellGemmaAssayRequest
+
+// PredictCellGemmaPresetJSONRequestBody defines body for PredictCellGemmaPreset for application/json ContentType.
+type PredictCellGemmaPresetJSONRequestBody = CellGemmaPredictionRequest
+
 // PostV1ChatCompletionsJSONRequestBody defines body for PostV1ChatCompletions for application/json ContentType.
 type PostV1ChatCompletionsJSONRequestBody = ChatRequestEnvelope
-
-// PostV1ConnectorsJSONRequestBody defines body for PostV1Connectors for application/json ContentType.
-type PostV1ConnectorsJSONRequestBody PostV1ConnectorsJSONBody
-
-// PatchV1ConnectorsConnectorIDJSONRequestBody defines body for PatchV1ConnectorsConnectorID for application/json ContentType.
-type PatchV1ConnectorsConnectorIDJSONRequestBody PatchV1ConnectorsConnectorIDJSONBody
 
 // PostV1EmbeddingsJSONRequestBody defines body for PostV1Embeddings for application/json ContentType.
 type PostV1EmbeddingsJSONRequestBody = EmbeddingsRequestEnvelope
@@ -3576,6 +3953,9 @@ type PostVectorDatabasesJSONRequestBody = CreateVectorDatabaseRequest
 
 // PatchVectorDatabaseJSONRequestBody defines body for PatchVectorDatabase for application/json ContentType.
 type PatchVectorDatabaseJSONRequestBody = UpdateVectorDatabaseRequest
+
+// PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDJSONRequestBody defines body for PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentID for application/json ContentType.
+type PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDJSONRequestBody = IndexDocumentRequest
 
 // PostVectorDatabaseIndexDirectJSONRequestBody defines body for PostVectorDatabaseIndexDirect for application/json ContentType.
 type PostVectorDatabaseIndexDirectJSONRequestBody = IndexDocumentsRequest
@@ -3624,6 +4004,9 @@ type PostV1InstancesInstanceIDSharedCapacityJSONRequestBody = EnableSharedCapaci
 
 // PostInvitationsAcceptJSONRequestBody defines body for PostInvitationsAccept for application/json ContentType.
 type PostInvitationsAcceptJSONRequestBody = AcceptInvitationRequest
+
+// PostV1MotionGenerationJSONRequestBody defines body for PostV1MotionGeneration for application/json ContentType.
+type PostV1MotionGenerationJSONRequestBody = ExecutionMotionGenerationRequest
 
 // PostNotificationsDismissJSONRequestBody defines body for PostNotificationsDismiss for application/json ContentType.
 type PostNotificationsDismissJSONRequestBody = DismissRequest
