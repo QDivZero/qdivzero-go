@@ -711,6 +711,13 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/auth/refresh (the `PostAuthRefresh` operationId).
 	PostAuthRefresh(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PostAuthRefreshLogout Revoke the current browser refresh session
+	//
+	// Revokes the refresh session identified by the HTTP-only qdiv0_refresh cookie. Requires a request from Platform. No request body or token in the response.
+	//
+	// Corresponds with POST /v1/auth/refresh/logout (the `PostAuthRefreshLogout` operationId).
+	PostAuthRefreshLogout(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PostAuthRegisterWithBody Register a new user
 	//
 	// Creates a pending account using email and password credentials. Email verification is required; registration does not issue session tokens or cookies, and the JSON response contains no access or refresh token values.
@@ -970,7 +977,7 @@ type ClientInterface interface {
 
 	// PostV1ChatCompletionsWithBody OpenAI-compatible chat completions
 	//
-	// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
+	// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns images in choices[].message.images or choices[].delta.images on streams.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -979,7 +986,7 @@ type ClientInterface interface {
 
 	// PostV1ChatCompletions OpenAI-compatible chat completions
 	//
-	// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
+	// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns images in choices[].message.images or choices[].delta.images on streams.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -1253,7 +1260,7 @@ type ClientInterface interface {
 
 	// PostVectorDatabaseIndexDirectWithBody Index documents directly
 	//
-	// Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.
+	// Indexes documents into a vector database synchronously. Send JSON with content or file.filename and base64 file.file_data, or send multipart/form-data with id and file fields. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -1262,7 +1269,7 @@ type ClientInterface interface {
 
 	// PostVectorDatabaseIndexDirect Index documents directly
 	//
-	// Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.
+	// Indexes documents into a vector database synchronously. Send JSON with content or file.filename and base64 file.file_data, or send multipart/form-data with id and file fields. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -1271,7 +1278,7 @@ type ClientInterface interface {
 
 	// PostVectorDatabaseIndexJobsWithBody Enqueue an index job
 	//
-	// Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.
+	// Enqueues documents for asynchronous indexing into a vector database. Accepts inline JSON attachments or multipart/form-data with id and file fields. Attached files are extracted before the indexing job is queued.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -1280,7 +1287,7 @@ type ClientInterface interface {
 
 	// PostVectorDatabaseIndexJobs Enqueue an index job
 	//
-	// Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.
+	// Enqueues documents for asynchronous indexing into a vector database. Accepts inline JSON attachments or multipart/form-data with id and file fields. Attached files are extracted before the indexing job is queued.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -1821,7 +1828,7 @@ type ClientInterface interface {
 
 	// PostV1ResponsesWithBody OpenAI-compatible Responses API
 	//
-	// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
+	// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns an image_generation_call output item with a Base64 result.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -1830,7 +1837,7 @@ type ClientInterface interface {
 
 	// PostV1Responses OpenAI-compatible Responses API
 	//
-	// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
+	// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns an image_generation_call output item with a Base64 result.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2001,7 +2008,7 @@ type ClientInterface interface {
 
 	// PostV1SystemOneWithBody Answer typed questions about a text or JSON state
 	//
-	// Account-owned decision serving name or instance UUID, public:clef-flash, or subscription:cloudflare/clef-flash when configured. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata; Clef Flash requests are limited to 20 MB including the RunPod input envelope. Response limit 1 MiB, nesting 64. Optional images accepts up to four inline base64 PNG, JPEG or WebP data URLs, at most 5 MiB decoded and 16 million pixels per image. Images require Clef Flash or a compatible managed decision instance. Nested media and unknown fields are rejected. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma; Clef and Nimble reject nonempty global instructions. Timeout two minutes after readiness.
+	// Account-owned decision serving name or instance UUID, or a configured Clef Flash or Clef 2 public or subscription alias. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata. Response limit 1 MiB, nesting 64. Compatible models accept up to four inline PNG, JPEG or WebP images, up to 5 MiB decoded per image. Clef 2 accepts up to 32 images and 16 MiB decoded in total. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma. Timeout two minutes after readiness.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2010,7 +2017,7 @@ type ClientInterface interface {
 
 	// PostV1SystemOne Answer typed questions about a text or JSON state
 	//
-	// Account-owned decision serving name or instance UUID, public:clef-flash, or subscription:cloudflare/clef-flash when configured. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata; Clef Flash requests are limited to 20 MB including the RunPod input envelope. Response limit 1 MiB, nesting 64. Optional images accepts up to four inline base64 PNG, JPEG or WebP data URLs, at most 5 MiB decoded and 16 million pixels per image. Images require Clef Flash or a compatible managed decision instance. Nested media and unknown fields are rejected. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma; Clef and Nimble reject nonempty global instructions. Timeout two minutes after readiness.
+	// Account-owned decision serving name or instance UUID, or a configured Clef Flash or Clef 2 public or subscription alias. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata. Response limit 1 MiB, nesting 64. Compatible models accept up to four inline PNG, JPEG or WebP images, up to 5 MiB decoded per image. Clef 2 accepts up to 32 images and 16 MiB decoded in total. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma. Timeout two minutes after readiness.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -3697,6 +3704,23 @@ func (c *Client) PostAuthRefresh(ctx context.Context, reqEditors ...RequestEdito
 	return c.Client.Do(req)
 }
 
+// PostAuthRefreshLogout Revoke the current browser refresh session
+//
+// Revokes the refresh session identified by the HTTP-only qdiv0_refresh cookie. Requires a request from Platform. No request body or token in the response.
+//
+// Corresponds with POST /v1/auth/refresh/logout (the `PostAuthRefreshLogout` operationId).
+func (c *Client) PostAuthRefreshLogout(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthRefreshLogoutRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PostAuthRegisterWithBody Register a new user
 //
 // Creates a pending account using email and password credentials. Email verification is required; registration does not issue session tokens or cookies, and the JSON response contains no access or refresh token values.
@@ -4286,7 +4310,7 @@ func (c *Client) PredictCellGemmaPreset(ctx context.Context, preset string, body
 
 // PostV1ChatCompletionsWithBody OpenAI-compatible chat completions
 //
-// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
+// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns images in choices[].message.images or choices[].delta.images on streams.
 //
 // Takes any type of body and a specified content type.
 //
@@ -4305,7 +4329,7 @@ func (c *Client) PostV1ChatCompletionsWithBody(ctx context.Context, params *Post
 
 // PostV1ChatCompletions OpenAI-compatible chat completions
 //
-// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
+// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns images in choices[].message.images or choices[].delta.images on streams.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -4919,7 +4943,7 @@ func (c *Client) DeleteV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDChu
 
 // PostVectorDatabaseIndexDirectWithBody Index documents directly
 //
-// Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.
+// Indexes documents into a vector database synchronously. Send JSON with content or file.filename and base64 file.file_data, or send multipart/form-data with id and file fields. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes any type of body and a specified content type.
 //
@@ -4938,7 +4962,7 @@ func (c *Client) PostVectorDatabaseIndexDirectWithBody(ctx context.Context, data
 
 // PostVectorDatabaseIndexDirect Index documents directly
 //
-// Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.
+// Indexes documents into a vector database synchronously. Send JSON with content or file.filename and base64 file.file_data, or send multipart/form-data with id and file fields. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -4957,7 +4981,7 @@ func (c *Client) PostVectorDatabaseIndexDirect(ctx context.Context, databaseID s
 
 // PostVectorDatabaseIndexJobsWithBody Enqueue an index job
 //
-// Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.
+// Enqueues documents for asynchronous indexing into a vector database. Accepts inline JSON attachments or multipart/form-data with id and file fields. Attached files are extracted before the indexing job is queued.
 //
 // Takes any type of body and a specified content type.
 //
@@ -4976,7 +5000,7 @@ func (c *Client) PostVectorDatabaseIndexJobsWithBody(ctx context.Context, databa
 
 // PostVectorDatabaseIndexJobs Enqueue an index job
 //
-// Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.
+// Enqueues documents for asynchronous indexing into a vector database. Accepts inline JSON attachments or multipart/form-data with id and file fields. Attached files are extracted before the indexing job is queued.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -6257,7 +6281,7 @@ func (c *Client) GetV1ResponsesWebSocket(ctx context.Context, reqEditors ...Requ
 
 // PostV1ResponsesWithBody OpenAI-compatible Responses API
 //
-// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
+// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns an image_generation_call output item with a Base64 result.
 //
 // Takes any type of body and a specified content type.
 //
@@ -6276,7 +6300,7 @@ func (c *Client) PostV1ResponsesWithBody(ctx context.Context, params *PostV1Resp
 
 // PostV1Responses OpenAI-compatible Responses API
 //
-// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
+// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns an image_generation_call output item with a Base64 result.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -6717,7 +6741,7 @@ func (c *Client) PatchSmartBalancer(ctx context.Context, smartBalancerID string,
 
 // PostV1SystemOneWithBody Answer typed questions about a text or JSON state
 //
-// Account-owned decision serving name or instance UUID, public:clef-flash, or subscription:cloudflare/clef-flash when configured. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata; Clef Flash requests are limited to 20 MB including the RunPod input envelope. Response limit 1 MiB, nesting 64. Optional images accepts up to four inline base64 PNG, JPEG or WebP data URLs, at most 5 MiB decoded and 16 million pixels per image. Images require Clef Flash or a compatible managed decision instance. Nested media and unknown fields are rejected. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma; Clef and Nimble reject nonempty global instructions. Timeout two minutes after readiness.
+// Account-owned decision serving name or instance UUID, or a configured Clef Flash or Clef 2 public or subscription alias. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata. Response limit 1 MiB, nesting 64. Compatible models accept up to four inline PNG, JPEG or WebP images, up to 5 MiB decoded per image. Clef 2 accepts up to 32 images and 16 MiB decoded in total. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma. Timeout two minutes after readiness.
 //
 // Takes any type of body and a specified content type.
 //
@@ -6736,7 +6760,7 @@ func (c *Client) PostV1SystemOneWithBody(ctx context.Context, contentType string
 
 // PostV1SystemOne Answer typed questions about a text or JSON state
 //
-// Account-owned decision serving name or instance UUID, public:clef-flash, or subscription:cloudflare/clef-flash when configured. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata; Clef Flash requests are limited to 20 MB including the RunPod input envelope. Response limit 1 MiB, nesting 64. Optional images accepts up to four inline base64 PNG, JPEG or WebP data URLs, at most 5 MiB decoded and 16 million pixels per image. Images require Clef Flash or a compatible managed decision instance. Nested media and unknown fields are rejected. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma; Clef and Nimble reject nonempty global instructions. Timeout two minutes after readiness.
+// Account-owned decision serving name or instance UUID, or a configured Clef Flash or Clef 2 public or subscription alias. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata. Response limit 1 MiB, nesting 64. Compatible models accept up to four inline PNG, JPEG or WebP images, up to 5 MiB decoded per image. Clef 2 accepts up to 32 images and 16 MiB decoded in total. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma. Timeout two minutes after readiness.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -9438,6 +9462,33 @@ func NewPostAuthRefreshRequest(server string) (*http.Request, error) {
 	}
 
 	operationPath := fmt.Sprintf("/v1/auth/refresh")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPostAuthRefreshLogoutRequest constructs an http.Request for the PostAuthRefreshLogout method
+func NewPostAuthRefreshLogoutRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/auth/refresh/logout")
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -16852,6 +16903,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/auth/refresh (the `PostAuthRefresh` operationId).
 	PostAuthRefreshWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PostAuthRefreshResponse, error)
 
+	// PostAuthRefreshLogoutWithResponse Revoke the current browser refresh session
+	//
+	// Revokes the refresh session identified by the HTTP-only qdiv0_refresh cookie. Requires a request from Platform. No request body or token in the response.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/auth/refresh/logout (the `PostAuthRefreshLogout` operationId).
+	PostAuthRefreshLogoutWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PostAuthRefreshLogoutResponse, error)
+
 	// PostAuthRegisterWithBodyWithResponse Register a new user
 	//
 	// Creates a pending account using email and password credentials. Email verification is required; registration does not issue session tokens or cookies, and the JSON response contains no access or refresh token values.
@@ -17141,7 +17201,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostV1ChatCompletionsWithBodyWithResponse OpenAI-compatible chat completions
 	//
-	// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
+	// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns images in choices[].message.images or choices[].delta.images on streams.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -17150,7 +17210,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostV1ChatCompletionsWithResponse OpenAI-compatible chat completions
 	//
-	// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
+	// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns images in choices[].message.images or choices[].delta.images on streams.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -17450,7 +17510,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostVectorDatabaseIndexDirectWithBodyWithResponse Index documents directly
 	//
-	// Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.
+	// Indexes documents into a vector database synchronously. Send JSON with content or file.filename and base64 file.file_data, or send multipart/form-data with id and file fields. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -17459,7 +17519,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostVectorDatabaseIndexDirectWithResponse Index documents directly
 	//
-	// Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.
+	// Indexes documents into a vector database synchronously. Send JSON with content or file.filename and base64 file.file_data, or send multipart/form-data with id and file fields. Accepts a browser session or a Bearer account or personal API key.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -17468,7 +17528,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostVectorDatabaseIndexJobsWithBodyWithResponse Enqueue an index job
 	//
-	// Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.
+	// Enqueues documents for asynchronous indexing into a vector database. Accepts inline JSON attachments or multipart/form-data with id and file fields. Attached files are extracted before the indexing job is queued.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -17477,7 +17537,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostVectorDatabaseIndexJobsWithResponse Enqueue an index job
 	//
-	// Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.
+	// Enqueues documents for asynchronous indexing into a vector database. Accepts inline JSON attachments or multipart/form-data with id and file fields. Attached files are extracted before the indexing job is queued.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -18092,7 +18152,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostV1ResponsesWithBodyWithResponse OpenAI-compatible Responses API
 	//
-	// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
+	// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns an image_generation_call output item with a Base64 result.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -18101,7 +18161,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostV1ResponsesWithResponse OpenAI-compatible Responses API
 	//
-	// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
+	// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns an image_generation_call output item with a Base64 result.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -18300,7 +18360,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostV1SystemOneWithBodyWithResponse Answer typed questions about a text or JSON state
 	//
-	// Account-owned decision serving name or instance UUID, public:clef-flash, or subscription:cloudflare/clef-flash when configured. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata; Clef Flash requests are limited to 20 MB including the RunPod input envelope. Response limit 1 MiB, nesting 64. Optional images accepts up to four inline base64 PNG, JPEG or WebP data URLs, at most 5 MiB decoded and 16 million pixels per image. Images require Clef Flash or a compatible managed decision instance. Nested media and unknown fields are rejected. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma; Clef and Nimble reject nonempty global instructions. Timeout two minutes after readiness.
+	// Account-owned decision serving name or instance UUID, or a configured Clef Flash or Clef 2 public or subscription alias. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata. Response limit 1 MiB, nesting 64. Compatible models accept up to four inline PNG, JPEG or WebP images, up to 5 MiB decoded per image. Clef 2 accepts up to 32 images and 16 MiB decoded in total. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma. Timeout two minutes after readiness.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -18309,7 +18369,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostV1SystemOneWithResponse Answer typed questions about a text or JSON state
 	//
-	// Account-owned decision serving name or instance UUID, public:clef-flash, or subscription:cloudflare/clef-flash when configured. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata; Clef Flash requests are limited to 20 MB including the RunPod input envelope. Response limit 1 MiB, nesting 64. Optional images accepts up to four inline base64 PNG, JPEG or WebP data URLs, at most 5 MiB decoded and 16 million pixels per image. Images require Clef Flash or a compatible managed decision instance. Nested media and unknown fields are rejected. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma; Clef and Nimble reject nonempty global instructions. Timeout two minutes after readiness.
+	// Account-owned decision serving name or instance UUID, or a configured Clef Flash or Clef 2 public or subscription alias. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata. Response limit 1 MiB, nesting 64. Compatible models accept up to four inline PNG, JPEG or WebP images, up to 5 MiB decoded per image. Clef 2 accepts up to 32 images and 16 MiB decoded in total. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma. Timeout two minutes after readiness.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -21791,6 +21851,47 @@ func (r PostAuthRefreshResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PostAuthRefreshResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PostAuthRefreshLogoutResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PostAuthRefreshLogoutResponse) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PostAuthRefreshLogoutResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostAuthRefreshLogoutResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostAuthRefreshLogoutResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostAuthRefreshLogoutResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -29904,6 +30005,8 @@ type PostV1SystemOneResponse struct {
 	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
@@ -29912,6 +30015,8 @@ type PostV1SystemOneResponse struct {
 	JSON413 *ErrorResponse
 	// JSON415 the response for an HTTP 415 `application/json` response
 	JSON415 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ErrorResponse
 	// JSON504 the response for an HTTP 504 `application/json` response
@@ -29933,6 +30038,11 @@ func (r PostV1SystemOneResponse) GetJSON401() *ErrorResponse {
 	return r.JSON401
 }
 
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r PostV1SystemOneResponse) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
 func (r PostV1SystemOneResponse) GetJSON403() *ErrorResponse {
 	return r.JSON403
@@ -29951,6 +30061,11 @@ func (r PostV1SystemOneResponse) GetJSON413() *ErrorResponse {
 // GetJSON415 returns the response for an HTTP 415 `application/json` response
 func (r PostV1SystemOneResponse) GetJSON415() *ErrorResponse {
 	return r.JSON415
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PostV1SystemOneResponse) GetJSON429() *ErrorResponse {
+	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
@@ -32799,6 +32914,21 @@ func (c *ClientWithResponses) PostAuthRefreshWithResponse(ctx context.Context, r
 	return ParsePostAuthRefreshResponse(rsp)
 }
 
+// PostAuthRefreshLogoutWithResponse Revoke the current browser refresh session
+//
+// Revokes the refresh session identified by the HTTP-only qdiv0_refresh cookie. Requires a request from Platform. No request body or token in the response.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/auth/refresh/logout (the `PostAuthRefreshLogout` operationId).
+func (c *ClientWithResponses) PostAuthRefreshLogoutWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PostAuthRefreshLogoutResponse, error) {
+	rsp, err := c.PostAuthRefreshLogout(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthRefreshLogoutResponse(rsp)
+}
+
 // PostAuthRegisterWithBodyWithResponse Register a new user
 //
 // Creates a pending account using email and password credentials. Email verification is required; registration does not issue session tokens or cookies, and the JSON response contains no access or refresh token values.
@@ -33286,7 +33416,7 @@ func (c *ClientWithResponses) PredictCellGemmaPresetWithResponse(ctx context.Con
 
 // PostV1ChatCompletionsWithBodyWithResponse OpenAI-compatible chat completions
 //
-// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
+// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns images in choices[].message.images or choices[].delta.images on streams.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -33301,7 +33431,7 @@ func (c *ClientWithResponses) PostV1ChatCompletionsWithBodyWithResponse(ctx cont
 
 // PostV1ChatCompletionsWithResponse OpenAI-compatible chat completions
 //
-// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
+// Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns images in choices[].message.images or choices[].delta.images on streams.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -33805,7 +33935,7 @@ func (c *ClientWithResponses) DeleteV1FlexibleVectorDatabasesDatabaseIDDocuments
 
 // PostVectorDatabaseIndexDirectWithBodyWithResponse Index documents directly
 //
-// Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.
+// Indexes documents into a vector database synchronously. Send JSON with content or file.filename and base64 file.file_data, or send multipart/form-data with id and file fields. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -33820,7 +33950,7 @@ func (c *ClientWithResponses) PostVectorDatabaseIndexDirectWithBodyWithResponse(
 
 // PostVectorDatabaseIndexDirectWithResponse Index documents directly
 //
-// Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.
+// Indexes documents into a vector database synchronously. Send JSON with content or file.filename and base64 file.file_data, or send multipart/form-data with id and file fields. Accepts a browser session or a Bearer account or personal API key.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -33835,7 +33965,7 @@ func (c *ClientWithResponses) PostVectorDatabaseIndexDirectWithResponse(ctx cont
 
 // PostVectorDatabaseIndexJobsWithBodyWithResponse Enqueue an index job
 //
-// Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.
+// Enqueues documents for asynchronous indexing into a vector database. Accepts inline JSON attachments or multipart/form-data with id and file fields. Attached files are extracted before the indexing job is queued.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -33850,7 +33980,7 @@ func (c *ClientWithResponses) PostVectorDatabaseIndexJobsWithBodyWithResponse(ct
 
 // PostVectorDatabaseIndexJobsWithResponse Enqueue an index job
 //
-// Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.
+// Enqueues documents for asynchronous indexing into a vector database. Accepts inline JSON attachments or multipart/form-data with id and file fields. Attached files are extracted before the indexing job is queued.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -34909,7 +35039,7 @@ func (c *ClientWithResponses) GetV1ResponsesWebSocketWithResponse(ctx context.Co
 
 // PostV1ResponsesWithBodyWithResponse OpenAI-compatible Responses API
 //
-// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
+// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns an image_generation_call output item with a Base64 result.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -34924,7 +35054,7 @@ func (c *ClientWithResponses) PostV1ResponsesWithBodyWithResponse(ctx context.Co
 
 // PostV1ResponsesWithResponse OpenAI-compatible Responses API
 //
-// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
+// Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns an image_generation_call output item with a Base64 result.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -35285,7 +35415,7 @@ func (c *ClientWithResponses) PatchSmartBalancerWithResponse(ctx context.Context
 
 // PostV1SystemOneWithBodyWithResponse Answer typed questions about a text or JSON state
 //
-// Account-owned decision serving name or instance UUID, public:clef-flash, or subscription:cloudflare/clef-flash when configured. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata; Clef Flash requests are limited to 20 MB including the RunPod input envelope. Response limit 1 MiB, nesting 64. Optional images accepts up to four inline base64 PNG, JPEG or WebP data URLs, at most 5 MiB decoded and 16 million pixels per image. Images require Clef Flash or a compatible managed decision instance. Nested media and unknown fields are rejected. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma; Clef and Nimble reject nonempty global instructions. Timeout two minutes after readiness.
+// Account-owned decision serving name or instance UUID, or a configured Clef Flash or Clef 2 public or subscription alias. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata. Response limit 1 MiB, nesting 64. Compatible models accept up to four inline PNG, JPEG or WebP images, up to 5 MiB decoded per image. Clef 2 accepts up to 32 images and 16 MiB decoded in total. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma. Timeout two minutes after readiness.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -35300,7 +35430,7 @@ func (c *ClientWithResponses) PostV1SystemOneWithBodyWithResponse(ctx context.Co
 
 // PostV1SystemOneWithResponse Answer typed questions about a text or JSON state
 //
-// Account-owned decision serving name or instance UUID, public:clef-flash, or subscription:cloudflare/clef-flash when configured. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata; Clef Flash requests are limited to 20 MB including the RunPod input envelope. Response limit 1 MiB, nesting 64. Optional images accepts up to four inline base64 PNG, JPEG or WebP data URLs, at most 5 MiB decoded and 16 million pixels per image. Images require Clef Flash or a compatible managed decision instance. Nested media and unknown fields are rejected. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma; Clef and Nimble reject nonempty global instructions. Timeout two minutes after readiness.
+// Account-owned decision serving name or instance UUID, or a configured Clef Flash or Clef 2 public or subscription alias. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata. Response limit 1 MiB, nesting 64. Compatible models accept up to four inline PNG, JPEG or WebP images, up to 5 MiB decoded per image. Clef 2 accepts up to 32 images and 16 MiB decoded in total. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma. Timeout two minutes after readiness.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -38286,6 +38416,38 @@ func ParsePostAuthRefreshResponse(rsp *http.Response) (*PostAuthRefreshResponse,
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePostAuthRefreshLogoutResponse parses an HTTP response from a PostAuthRefreshLogoutWithResponse call
+func ParsePostAuthRefreshLogoutResponse(rsp *http.Response) (*PostAuthRefreshLogoutResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostAuthRefreshLogoutResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 
@@ -44538,6 +44700,13 @@ func ParsePostV1SystemOneResponse(rsp *http.Response) (*PostV1SystemOneResponse,
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -44565,6 +44734,13 @@ func ParsePostV1SystemOneResponse(rsp *http.Response) (*PostV1SystemOneResponse,
 			return nil, err
 		}
 		response.JSON415 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
 		var dest ErrorResponse

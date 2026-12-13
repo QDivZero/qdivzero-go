@@ -936,6 +936,7 @@ type ChatRequestEnvelope struct {
 	Speaker     *string                   `json:"speaker,omitempty"`
 	Stream      *bool                     `json:"stream,omitempty"`
 	Temperature *float32                  `json:"temperature,omitempty"`
+	ToolChoice  *map[string]interface{}   `json:"tool_choice,omitempty"`
 	Tools       *[]map[string]interface{} `json:"tools,omitempty"`
 	TopP        *float32                  `json:"top_p,omitempty"`
 }
@@ -1154,6 +1155,14 @@ type DismissResponse struct {
 	Dismissed *int `json:"dismissed,omitempty"`
 }
 
+// DocumentFileInput defines model for DocumentFileInput.
+type DocumentFileInput struct {
+	FileData *string `json:"file_data,omitempty"`
+	FileId   *string `json:"file_id,omitempty"`
+	FileUrl  *string `json:"file_url,omitempty"`
+	Filename *string `json:"filename,omitempty"`
+}
+
 // EmbeddingsRequestEnvelope defines model for EmbeddingsRequestEnvelope.
 type EmbeddingsRequestEnvelope struct {
 	Input *[]int  `json:"input,omitempty"`
@@ -1369,9 +1378,9 @@ type ExecutionMotionGenerationResponse struct {
 	Seed   *int    `json:"seed,omitempty"`
 }
 
-// ExecutionSystemOneRequest Request up to 32 MiB and depth 64, with at most 1 MiB of original JSON excluding only the top-level images value; at most 64 questions. Each instructions/criteria value is bounded to 64 KiB of JSON. Images require Qwen3.5-9B, DiffusionGemma, Clef or Clef Flash; Nimble rejects images. Nested media inputs and unknown fields are rejected.
+// ExecutionSystemOneRequest Request up to 32 MiB and depth 64, with at most 1 MiB of original JSON excluding the top-level images value and at most 64 questions. Each instructions/criteria value is bounded to 64 KiB of JSON. Images require a compatible decision model, such as Clef 2, Clef Flash, Qwen3.5-9B or DiffusionGemma.
 type ExecutionSystemOneRequest struct {
-	// Images Inline images only, in attachment order. At most 5 MiB decoded and 16 million pixels each. Runtime validates actual image content and its declared MIME type. Remote and file URLs, malformed base64 and null are rejected.
+	// Images Inline images in attachment order, up to 16 million pixels each. Clef 2 supports 32 images and 16 MiB decoded in total. Other compatible models accept up to four images and 5 MiB decoded per image.
 	Images *[]string `json:"images,omitempty"`
 
 	// Instructions Native Qwen/DiffusionGemma global instructions; Clef/Nimble reject nonempty global instructions.
@@ -1623,6 +1632,13 @@ type ImageGenerationRequest struct {
 	Width             *int     `json:"width,omitempty"`
 }
 
+// ImagePriceTierResponse defines model for ImagePriceTierResponse.
+type ImagePriceTierResponse struct {
+	EditingPerImage    *float32 `json:"editing_per_image,omitempty"`
+	GenerationPerImage *float32 `json:"generation_per_image,omitempty"`
+	MaxPixels          *int     `json:"max_pixels,omitempty"`
+}
+
 // ImpersonationInfo defines model for ImpersonationInfo.
 type ImpersonationInfo struct {
 	ImpersonatorEmail  *string `json:"impersonator_email,omitempty"`
@@ -1631,9 +1647,10 @@ type ImpersonationInfo struct {
 
 // IndexDocumentRequest defines model for IndexDocumentRequest.
 type IndexDocumentRequest struct {
-	Content         *string `json:"content,omitempty"`
-	ContentImageUrl *string `json:"content_image_url,omitempty"`
-	Id              *string `json:"id,omitempty"`
+	Content         *string            `json:"content,omitempty"`
+	ContentImageUrl *string            `json:"content_image_url,omitempty"`
+	File            *DocumentFileInput `json:"file,omitempty"`
+	Id              *string            `json:"id,omitempty"`
 
 	// Metadata Up to 28 exact-match filterable metadata fields per document.
 	Metadata *map[string]string          `json:"metadata,omitempty"`
@@ -1678,8 +1695,10 @@ type InstanceResponse struct {
 	CostOptimizationMinSavingsPercent *float32                 `json:"cost_optimization_min_savings_percent,omitempty"`
 	CreatedAt                         *string                  `json:"created_at,omitempty"`
 	Description                       *string                  `json:"description,omitempty"`
+	DownloadSizeBytes                 *int                     `json:"download_size_bytes,omitempty"`
 	EstimatedRequiredVramGb           *float32                 `json:"estimated_required_vram_gb,omitempty"`
 	FailureReason                     *string                  `json:"failure_reason,omitempty"`
+	GgufModelPath                     *string                  `json:"gguf_model_path,omitempty"`
 	GpuCount                          *int                     `json:"gpu_count,omitempty"`
 	GpuPreferences                    *[]GpuPreferenceResponse `json:"gpu_preferences,omitempty"`
 	HuggingfaceRepoId                 *string                  `json:"huggingface_repo_id,omitempty"`
@@ -2060,15 +2079,19 @@ type ProtocolContextManagement struct {
 type PublicEndpointPriceResponse struct {
 	AudioPerHourEur          *float32 `json:"audio_per_hour_eur,omitempty"`
 	CachedInputPerMillionEur *float32 `json:"cached_input_per_million_eur,omitempty"`
+	ExecutionPerSecondUsd    *float32 `json:"execution_per_second_usd,omitempty"`
 	InputPerMillionEur       *float32 `json:"input_per_million_eur,omitempty"`
 	OutputPerMillionEur      *float32 `json:"output_per_million_eur,omitempty"`
+	Video480pPerSecondEur    *float32 `json:"video_480p_per_second_eur,omitempty"`
+	Video768pPerSecondEur    *float32 `json:"video_768p_per_second_eur,omitempty"`
 }
 
 // PublicEndpointResponse defines model for PublicEndpointResponse.
 type PublicEndpointResponse struct {
-	Name   *string                      `json:"name,omitempty"`
-	Price  *PublicEndpointPriceResponse `json:"price,omitempty"`
-	Region *string                      `json:"region,omitempty"`
+	ImagePriceTiersEur *[]ImagePriceTierResponse    `json:"image_price_tiers_eur,omitempty"`
+	Name               *string                      `json:"name,omitempty"`
+	Price              *PublicEndpointPriceResponse `json:"price,omitempty"`
+	Region             *string                      `json:"region,omitempty"`
 }
 
 // PublicEndpointsResponse defines model for PublicEndpointsResponse.
@@ -2279,6 +2302,7 @@ type ResourceMetricsResponse struct {
 // ResponsesRequestEnvelope defines model for ResponsesRequestEnvelope.
 type ResponsesRequestEnvelope struct {
 	ContextManagement  *[]ProtocolContextManagement `json:"context_management,omitempty"`
+	Encryption         *[]int                       `json:"encryption,omitempty"`
 	Input              *[]int                       `json:"input,omitempty"`
 	Instructions       *string                      `json:"instructions,omitempty"`
 	MaxOutputTokens    *int                         `json:"max_output_tokens,omitempty"`
@@ -2292,6 +2316,7 @@ type ResponsesRequestEnvelope struct {
 	Store               *bool   `json:"store,omitempty"`
 	Stream              *bool   `json:"stream,omitempty"`
 	ThinkingTokenBudget *int    `json:"thinking_token_budget,omitempty"`
+	ToolChoice          *[]int  `json:"tool_choice,omitempty"`
 	Tools               *[]int  `json:"tools,omitempty"`
 	Type                *string `json:"type,omitempty"`
 }
@@ -2573,11 +2598,16 @@ type ServingEndpointResponse struct {
 	Providers                      *[]ServingProviderResponse `json:"providers,omitempty"`
 	PublicAudioPerHourEur          *float32                   `json:"public_audio_per_hour_eur,omitempty"`
 	PublicCachedInputPerMillionEur *float32                   `json:"public_cached_input_per_million_eur,omitempty"`
+	PublicExecutionPerSecondUsd    *float32                   `json:"public_execution_per_second_usd,omitempty"`
+	PublicImagePriceTiersEur       *[]ImagePriceTierResponse  `json:"public_image_price_tiers_eur,omitempty"`
 	PublicInputPerMillionEur       *float32                   `json:"public_input_per_million_eur,omitempty"`
 	PublicOutputPerMillionEur      *float32                   `json:"public_output_per_million_eur,omitempty"`
 	PublicRegion                   *string                    `json:"public_region,omitempty"`
+	PublicVideo480pPerSecondEur    *float32                   `json:"public_video_480p_per_second_eur,omitempty"`
+	PublicVideo768pPerSecondEur    *float32                   `json:"public_video_768p_per_second_eur,omitempty"`
 	RealtimeMode                   *string                    `json:"realtime_mode,omitempty"`
 	RealtimeProfile                *string                    `json:"realtime_profile,omitempty"`
+	ReasoningEfforts               *[]string                  `json:"reasoning_efforts,omitempty"`
 	State                          *string                    `json:"state,omitempty"`
 	SupportedProtocols             *[]string                  `json:"supported_protocols,omitempty"`
 	SupportsDuplex                 *bool                      `json:"supports_duplex,omitempty"`
@@ -3267,6 +3297,50 @@ type GetVectorDatabaseDocumentsParams struct {
 	ParentDocumentId *string `form:"parent_document_id,omitempty" json:"parent_document_id,omitempty"`
 }
 
+// PostVectorDatabaseIndexDirectMultipartBody defines parameters for PostVectorDatabaseIndexDirect.
+type PostVectorDatabaseIndexDirectMultipartBody struct {
+	// Chunking JSON chunking configuration
+	Chunking *string `json:"chunking,omitempty"`
+
+	// Content Optional text to index with the file
+	Content         *string `json:"content,omitempty"`
+	ContentImageUrl *string `json:"content_image_url,omitempty"`
+
+	// File Original document, up to 50 MiB
+	File openapi_types.File `json:"file"`
+
+	// Id Document ID
+	Id string `json:"id"`
+
+	// Metadata JSON object of string metadata
+	Metadata *string `json:"metadata,omitempty"`
+
+	// Source JSON document source
+	Source *string `json:"source,omitempty"`
+}
+
+// PostVectorDatabaseIndexJobsMultipartBody defines parameters for PostVectorDatabaseIndexJobs.
+type PostVectorDatabaseIndexJobsMultipartBody struct {
+	// Chunking JSON chunking configuration
+	Chunking *string `json:"chunking,omitempty"`
+
+	// Content Optional text to index with the file
+	Content         *string `json:"content,omitempty"`
+	ContentImageUrl *string `json:"content_image_url,omitempty"`
+
+	// File Original document, up to 50 MiB
+	File openapi_types.File `json:"file"`
+
+	// Id Document ID
+	Id string `json:"id"`
+
+	// Metadata JSON object of string metadata
+	Metadata *string `json:"metadata,omitempty"`
+
+	// Source JSON document source
+	Source *string `json:"source,omitempty"`
+}
+
 // GetHuggingfaceEmbeddingsParams defines parameters for GetHuggingfaceEmbeddings.
 type GetHuggingfaceEmbeddingsParams struct {
 	// Limit Number of models (default 50, max 100)
@@ -3740,7 +3814,7 @@ type PostV1VideoGenerationsJSONBody struct {
 	// Seed Random seed
 	Seed *int64 `json:"seed,omitempty"`
 
-	// ShortEdge Output short edge; only valid with aspect_ratio=adaptive
+	// ShortEdge Output short edge for adaptive aspect ratio. H3 Lite accepts 480 or 768 with any supported aspect ratio.
 	ShortEdge *int `json:"short_edge,omitempty"`
 
 	// Task Generation task: t2va, fl2va, ref2va, t2v, or i2v
@@ -3794,7 +3868,7 @@ type PostV1VideoGenerationsMultipartBody struct {
 	// Seed Random seed
 	Seed *int64 `json:"seed,omitempty"`
 
-	// ShortEdge Output short edge; only valid with aspect_ratio=adaptive
+	// ShortEdge Output short edge for adaptive aspect ratio. H3 Lite accepts 480 or 768 with any supported aspect ratio.
 	ShortEdge *int `json:"short_edge,omitempty"`
 
 	// Task Generation task: t2va, fl2va, ref2va, t2v, or i2v
@@ -3960,8 +4034,14 @@ type PutV1FlexibleVectorDatabasesDatabaseIDDocumentsDocumentIDJSONRequestBody = 
 // PostVectorDatabaseIndexDirectJSONRequestBody defines body for PostVectorDatabaseIndexDirect for application/json ContentType.
 type PostVectorDatabaseIndexDirectJSONRequestBody = IndexDocumentsRequest
 
+// PostVectorDatabaseIndexDirectMultipartRequestBody defines body for PostVectorDatabaseIndexDirect for multipart/form-data ContentType.
+type PostVectorDatabaseIndexDirectMultipartRequestBody PostVectorDatabaseIndexDirectMultipartBody
+
 // PostVectorDatabaseIndexJobsJSONRequestBody defines body for PostVectorDatabaseIndexJobs for application/json ContentType.
 type PostVectorDatabaseIndexJobsJSONRequestBody = IndexDocumentsRequest
+
+// PostVectorDatabaseIndexJobsMultipartRequestBody defines body for PostVectorDatabaseIndexJobs for multipart/form-data ContentType.
+type PostVectorDatabaseIndexJobsMultipartRequestBody PostVectorDatabaseIndexJobsMultipartBody
 
 // PostVectorDatabaseRecommendJSONRequestBody defines body for PostVectorDatabaseRecommend for application/json ContentType.
 type PostVectorDatabaseRecommendJSONRequestBody = RecommendRequest

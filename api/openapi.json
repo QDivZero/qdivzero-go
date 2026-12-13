@@ -842,6 +842,9 @@
           "temperature": {
             "type": "number"
           },
+          "tool_choice": {
+            "type": "object"
+          },
           "tools": {
             "items": {
               "type": "object"
@@ -1373,6 +1376,24 @@
         },
         "type": "object",
         "x-go-name": "DismissResponse"
+      },
+      "DocumentFileInput": {
+        "properties": {
+          "file_data": {
+            "type": "string"
+          },
+          "file_id": {
+            "type": "string"
+          },
+          "file_url": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-go-name": "DocumentFileInput"
       },
       "EmbeddingsRequestEnvelope": {
         "properties": {
@@ -1926,18 +1947,18 @@
       },
       "Execution.SystemOneRequest": {
         "additionalProperties": false,
-        "description": "Request up to 32 MiB and depth 64, with at most 1 MiB of original JSON excluding only the top-level images value; at most 64 questions. Each instructions/criteria value is bounded to 64 KiB of JSON. Images require Qwen3.5-9B, DiffusionGemma, Clef or Clef Flash; Nimble rejects images. Nested media inputs and unknown fields are rejected.",
+        "description": "Request up to 32 MiB and depth 64, with at most 1 MiB of original JSON excluding the top-level images value and at most 64 questions. Each instructions/criteria value is bounded to 64 KiB of JSON. Images require a compatible decision model, such as Clef 2, Clef Flash, Qwen3.5-9B or DiffusionGemma.",
         "properties": {
           "images": {
-            "description": "Inline images only, in attachment order. At most 5 MiB decoded and 16 million pixels each. Runtime validates actual image content and its declared MIME type. Remote and file URLs, malformed base64 and null are rejected.",
+            "description": "Inline images in attachment order, up to 16 million pixels each. Clef 2 supports 32 images and 16 MiB decoded in total. Other compatible models accept up to four images and 5 MiB decoded per image.",
             "items": {
               "description": "Pattern validates URL shape and padding. The gateway also validates canonical base64 length and decoded size.",
-              "maxLength": 6990531,
+              "maxLength": 22369647,
               "minLength": 26,
               "pattern": "^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]*(?:[A-Za-z0-9+/]|[AQgw]==|[AEIMQUYcgkosw048]=)$(?![\\s\\S])",
               "type": "string"
             },
-            "maxItems": 4,
+            "maxItems": 32,
             "type": "array"
           },
           "instructions": {
@@ -2562,6 +2583,21 @@
         "type": "object",
         "x-go-name": "ImageGenerationRequest"
       },
+      "ImagePriceTierResponse": {
+        "properties": {
+          "editing_per_image": {
+            "type": "number"
+          },
+          "generation_per_image": {
+            "type": "number"
+          },
+          "max_pixels": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "x-go-name": "ImagePriceTierResponse"
+      },
       "ImpersonationInfo": {
         "properties": {
           "impersonator_email": {
@@ -2581,6 +2617,9 @@
           },
           "content_image_url": {
             "type": "string"
+          },
+          "file": {
+            "$ref": "#/components/schemas/DocumentFileInput"
           },
           "id": {
             "type": "string"
@@ -2692,10 +2731,16 @@
           "description": {
             "type": "string"
           },
+          "download_size_bytes": {
+            "type": "integer"
+          },
           "estimated_required_vram_gb": {
             "type": "number"
           },
           "failure_reason": {
+            "type": "string"
+          },
+          "gguf_model_path": {
             "type": "string"
           },
           "gpu_count": {
@@ -3731,10 +3776,19 @@
           "cached_input_per_million_eur": {
             "type": "number"
           },
+          "execution_per_second_usd": {
+            "type": "number"
+          },
           "input_per_million_eur": {
             "type": "number"
           },
           "output_per_million_eur": {
+            "type": "number"
+          },
+          "video_480p_per_second_eur": {
+            "type": "number"
+          },
+          "video_768p_per_second_eur": {
             "type": "number"
           }
         },
@@ -3743,6 +3797,12 @@
       },
       "PublicEndpointResponse": {
         "properties": {
+          "image_price_tiers_eur": {
+            "items": {
+              "$ref": "#/components/schemas/ImagePriceTierResponse"
+            },
+            "type": "array"
+          },
           "name": {
             "type": "string"
           },
@@ -4358,6 +4418,12 @@
             },
             "type": "array"
           },
+          "encryption": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
           "input": {
             "items": {
               "type": "integer"
@@ -4401,6 +4467,12 @@
           },
           "thinking_token_budget": {
             "type": "integer"
+          },
+          "tool_choice": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
           },
           "tools": {
             "items": {
@@ -5136,6 +5208,15 @@
           "public_cached_input_per_million_eur": {
             "type": "number"
           },
+          "public_execution_per_second_usd": {
+            "type": "number"
+          },
+          "public_image_price_tiers_eur": {
+            "items": {
+              "$ref": "#/components/schemas/ImagePriceTierResponse"
+            },
+            "type": "array"
+          },
           "public_input_per_million_eur": {
             "type": "number"
           },
@@ -5145,11 +5226,23 @@
           "public_region": {
             "type": "string"
           },
+          "public_video_480p_per_second_eur": {
+            "type": "number"
+          },
+          "public_video_768p_per_second_eur": {
+            "type": "number"
+          },
           "realtime_mode": {
             "type": "string"
           },
           "realtime_profile": {
             "type": "string"
+          },
+          "reasoning_efforts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "state": {
             "type": "string"
@@ -9992,6 +10085,34 @@
         ]
       }
     },
+    "/v1/auth/refresh/logout": {
+      "post": {
+        "description": "Revokes the refresh session identified by the HTTP-only qdiv0_refresh cookie. Requires a request from Platform. No request body or token in the response.",
+        "operationId": "postAuthRefreshLogout",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Revoke the current browser refresh session",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
     "/v1/auth/register": {
       "post": {
         "description": "Creates a pending account using email and password credentials. Email verification is required; registration does not issue session tokens or cookies, and the JSON response contains no access or refresh token values.",
@@ -11922,7 +12043,7 @@
     },
     "/v1/chat/completions": {
       "post": {
-        "description": "Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when \"stream\": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.",
+        "description": "Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when \"stream\": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns images in choices[].message.images or choices[].delta.images on streams.",
         "operationId": "postV1ChatCompletions",
         "parameters": [
           {
@@ -13737,7 +13858,7 @@
     },
     "/v1/flexible-vector-databases/{databaseID}/index-direct": {
       "post": {
-        "description": "Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.",
+        "description": "Indexes documents into a vector database synchronously. Send JSON with content or file.filename and base64 file.file_data, or send multipart/form-data with id and file fields. Accepts a browser session or a Bearer account or personal API key.",
         "operationId": "postVectorDatabaseIndexDirect",
         "parameters": [
           {
@@ -13755,6 +13876,45 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/IndexDocumentsRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "chunking": {
+                    "description": "JSON chunking configuration",
+                    "type": "string"
+                  },
+                  "content": {
+                    "description": "Optional text to index with the file",
+                    "type": "string"
+                  },
+                  "content_image_url": {
+                    "type": "string"
+                  },
+                  "file": {
+                    "description": "Original document, up to 50 MiB",
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "Document ID",
+                    "type": "string"
+                  },
+                  "metadata": {
+                    "description": "JSON object of string metadata",
+                    "type": "string"
+                  },
+                  "source": {
+                    "description": "JSON document source",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "file"
+                ],
+                "type": "object"
               }
             }
           },
@@ -13819,7 +13979,7 @@
     },
     "/v1/flexible-vector-databases/{databaseID}/index-jobs": {
       "post": {
-        "description": "Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.",
+        "description": "Enqueues documents for asynchronous indexing into a vector database. Accepts inline JSON attachments or multipart/form-data with id and file fields. Attached files are extracted before the indexing job is queued.",
         "operationId": "postVectorDatabaseIndexJobs",
         "parameters": [
           {
@@ -13837,6 +13997,45 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/IndexDocumentsRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "chunking": {
+                    "description": "JSON chunking configuration",
+                    "type": "string"
+                  },
+                  "content": {
+                    "description": "Optional text to index with the file",
+                    "type": "string"
+                  },
+                  "content_image_url": {
+                    "type": "string"
+                  },
+                  "file": {
+                    "description": "Original document, up to 50 MiB",
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "Document ID",
+                    "type": "string"
+                  },
+                  "metadata": {
+                    "description": "JSON object of string metadata",
+                    "type": "string"
+                  },
+                  "source": {
+                    "description": "JSON document source",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "file"
+                ],
+                "type": "object"
               }
             }
           },
@@ -18225,7 +18424,7 @@
         ]
       },
       "post": {
-        "description": "Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when \"stream\": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.",
+        "description": "Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when \"stream\": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns an image_generation_call output item with a Base64 result.",
         "operationId": "postV1Responses",
         "parameters": [
           {
@@ -19662,7 +19861,7 @@
     },
     "/v1/systemone": {
       "post": {
-        "description": "Account-owned decision serving name or instance UUID, public:clef-flash, or subscription:cloudflare/clef-flash when configured. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata; Clef Flash requests are limited to 20 MB including the RunPod input envelope. Response limit 1 MiB, nesting 64. Optional images accepts up to four inline base64 PNG, JPEG or WebP data URLs, at most 5 MiB decoded and 16 million pixels per image. Images require Clef Flash or a compatible managed decision instance. Nested media and unknown fields are rejected. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma; Clef and Nimble reject nonempty global instructions. Timeout two minutes after readiness.",
+        "description": "Account-owned decision serving name or instance UUID, or a configured Clef Flash or Clef 2 public or subscription alias. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata. Response limit 1 MiB, nesting 64. Compatible models accept up to four inline PNG, JPEG or WebP images, up to 5 MiB decoded per image. Clef 2 accepts up to 32 images and 16 MiB decoded in total. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma. Timeout two minutes after readiness.",
         "operationId": "postV1SystemOne",
         "requestBody": {
           "content": {
@@ -19705,6 +19904,16 @@
             },
             "description": "Unauthorized"
           },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
           "403": {
             "content": {
               "application/json": {
@@ -19744,6 +19953,16 @@
               }
             },
             "description": "Unsupported Media Type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           },
           "503": {
             "content": {
@@ -22132,7 +22351,7 @@
                     "type": "integer"
                   },
                   "short_edge": {
-                    "description": "Output short edge; only valid with aspect_ratio=adaptive",
+                    "description": "Output short edge for adaptive aspect ratio. H3 Lite accepts 480 or 768 with any supported aspect ratio.",
                     "maximum": 5760,
                     "minimum": 256,
                     "type": "integer"
@@ -22256,7 +22475,7 @@
                     "type": "integer"
                   },
                   "short_edge": {
-                    "description": "Output short edge; only valid with aspect_ratio=adaptive",
+                    "description": "Output short edge for adaptive aspect ratio. H3 Lite accepts 480 or 768 with any supported aspect ratio.",
                     "maximum": 5760,
                     "minimum": 256,
                     "type": "integer"
@@ -22471,10 +22690,10 @@
       "name": "Agent"
     },
     {
-      "name": "tutorial"
+      "name": "Shared Capacity"
     },
     {
-      "name": "Shared Capacity"
+      "name": "tutorial"
     }
   ]
 }
