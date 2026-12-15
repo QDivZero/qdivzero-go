@@ -788,6 +788,12 @@
             },
             "type": "array"
           },
+          "name": {
+            "description": "Optional participant alias for system, developer, user or assistant messages. Not authenticated identity.",
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
           "reasoning": {
             "type": "string"
           },
@@ -1064,14 +1070,23 @@
           "smart_allow_spot": {
             "type": "boolean"
           },
+          "smart_max_gpu_count": {
+            "type": "integer"
+          },
           "smart_max_price_per_hour_eur": {
             "type": "number"
           },
           "smart_min_gpu_class": {
             "type": "string"
           },
+          "smart_min_host_ram_gb": {
+            "type": "integer"
+          },
           "smart_min_total_tflops": {
             "type": "number"
+          },
+          "smart_min_vram_gb": {
+            "type": "integer"
           },
           "smart_provider_filter_mode": {
             "type": "string"
@@ -2797,14 +2812,23 @@
           "smart_allow_spot": {
             "type": "boolean"
           },
+          "smart_max_gpu_count": {
+            "type": "integer"
+          },
           "smart_max_price_per_hour_eur": {
             "type": "number"
           },
           "smart_min_gpu_class": {
             "type": "string"
           },
+          "smart_min_host_ram_gb": {
+            "type": "integer"
+          },
           "smart_min_total_tflops": {
             "type": "number"
+          },
+          "smart_min_vram_gb": {
+            "type": "integer"
           },
           "smart_provider_filter_mode": {
             "type": "string"
@@ -3558,14 +3582,23 @@
           "smart_allow_spot": {
             "type": "boolean"
           },
+          "smart_max_gpu_count": {
+            "type": "integer"
+          },
           "smart_max_price_per_hour_eur": {
             "type": "number"
           },
           "smart_min_gpu_class": {
             "type": "string"
           },
+          "smart_min_host_ram_gb": {
+            "type": "integer"
+          },
           "smart_min_total_tflops": {
             "type": "number"
+          },
+          "smart_min_vram_gb": {
+            "type": "integer"
           },
           "smart_provider_filter_mode": {
             "type": "string"
@@ -3639,14 +3672,23 @@
           "smart_current_price_per_hour_eur": {
             "type": "number"
           },
+          "smart_max_gpu_count": {
+            "type": "integer"
+          },
           "smart_max_price_per_hour_eur": {
             "type": "number"
           },
           "smart_min_gpu_class": {
             "type": "string"
           },
+          "smart_min_host_ram_gb": {
+            "type": "integer"
+          },
           "smart_min_total_tflops": {
             "type": "number"
+          },
+          "smart_min_vram_gb": {
+            "type": "integer"
           },
           "smart_provider_filter_mode": {
             "type": "string"
@@ -3693,14 +3735,23 @@
           "smart_allow_spot": {
             "type": "boolean"
           },
+          "smart_max_gpu_count": {
+            "type": "integer"
+          },
           "smart_max_price_per_hour_eur": {
             "type": "number"
           },
           "smart_min_gpu_class": {
             "type": "string"
           },
+          "smart_min_host_ram_gb": {
+            "type": "integer"
+          },
           "smart_min_total_tflops": {
             "type": "number"
+          },
+          "smart_min_vram_gb": {
+            "type": "integer"
           },
           "smart_provider_filter_mode": {
             "type": "string"
@@ -4217,14 +4268,23 @@
           "smart_allow_spot": {
             "type": "boolean"
           },
+          "smart_max_gpu_count": {
+            "type": "integer"
+          },
           "smart_max_price_per_hour_usd": {
             "type": "number"
           },
           "smart_min_gpu_class": {
             "type": "string"
           },
+          "smart_min_host_ram_gb": {
+            "type": "integer"
+          },
           "smart_min_total_tflops": {
             "type": "number"
+          },
+          "smart_min_vram_gb": {
+            "type": "integer"
           },
           "smart_provider_filter_mode": {
             "type": "string"
@@ -6191,14 +6251,23 @@
           "smart_allow_spot": {
             "type": "boolean"
           },
+          "smart_max_gpu_count": {
+            "type": "integer"
+          },
           "smart_max_price_per_hour_eur": {
             "type": "number"
           },
           "smart_min_gpu_class": {
             "type": "string"
           },
+          "smart_min_host_ram_gb": {
+            "type": "integer"
+          },
           "smart_min_total_tflops": {
             "type": "number"
+          },
+          "smart_min_vram_gb": {
+            "type": "integer"
           },
           "smart_provider_filter_mode": {
             "type": "string"
@@ -6257,14 +6326,23 @@
           "smart_allow_spot": {
             "type": "boolean"
           },
+          "smart_max_gpu_count": {
+            "type": "integer"
+          },
           "smart_max_price_per_hour_usd": {
             "type": "number"
           },
           "smart_min_gpu_class": {
             "type": "string"
           },
+          "smart_min_host_ram_gb": {
+            "type": "integer"
+          },
           "smart_min_total_tflops": {
             "type": "number"
+          },
+          "smart_min_vram_gb": {
+            "type": "integer"
           },
           "smart_provider_filter_mode": {
             "type": "string"
@@ -12046,6 +12124,15 @@
         "description": "Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when \"stream\": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns images in choices[].message.images or choices[].delta.images on streams.",
         "operationId": "postV1ChatCompletions",
         "parameters": [
+          {
+            "description": "Account firewall slug. Must match firewall in the request body if both are provided.",
+            "in": "header",
+            "name": "X-Firewall",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "description": "Set true to redact user, developer and tool text before every model call. System and assistant messages, including tool-call arguments, stay intact. Privacy filter failures stop inference.",
             "in": "header",

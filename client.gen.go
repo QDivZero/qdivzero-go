@@ -10492,26 +10492,37 @@ func NewPostV1ChatCompletionsRequestWithBody(server string, params *PostV1ChatCo
 
 	if params != nil {
 
-		if params.XParanoid != nil {
+		if params.XFirewall != nil {
 			var headerParam0 string
 
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "x-paranoid", *params.XParanoid, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "boolean", Format: ""})
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Firewall", *params.XFirewall, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-paranoid", headerParam0)
+			req.Header.Set("X-Firewall", headerParam0)
+		}
+
+		if params.XParanoid != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "x-paranoid", *params.XParanoid, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "boolean", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-paranoid", headerParam1)
 		}
 
 		if params.XParanoidMode != nil {
-			var headerParam1 string
+			var headerParam2 string
 
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "x-paranoid-mode", *params.XParanoidMode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			headerParam2, err = runtime.StyleParamWithOptions("simple", false, "x-paranoid-mode", *params.XParanoidMode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-paranoid-mode", headerParam1)
+			req.Header.Set("x-paranoid-mode", headerParam2)
 		}
 
 	}

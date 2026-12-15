@@ -918,7 +918,10 @@ type ChangePasswordRequest struct {
 
 // ChatMessageEnvelope defines model for ChatMessageEnvelope.
 type ChatMessageEnvelope struct {
-	Content          *[]int                  `json:"content,omitempty"`
+	Content *[]int `json:"content,omitempty"`
+
+	// Name Optional participant alias for system, developer, user or assistant messages. Not authenticated identity.
+	Name             *string                 `json:"name,omitempty"`
 	Reasoning        *string                 `json:"reasoning,omitempty"`
 	ReasoningContent *string                 `json:"reasoning_content,omitempty"`
 	Role             *string                 `json:"role,omitempty"`
@@ -1028,9 +1031,12 @@ type CreateInstanceRequest struct {
 	ServingName                       *string                            `json:"serving_name,omitempty"`
 	SmartAllowCommunity               *bool                              `json:"smart_allow_community,omitempty"`
 	SmartAllowSpot                    *bool                              `json:"smart_allow_spot,omitempty"`
+	SmartMaxGpuCount                  *int                               `json:"smart_max_gpu_count,omitempty"`
 	SmartMaxPricePerHourEur           *float32                           `json:"smart_max_price_per_hour_eur,omitempty"`
 	SmartMinGpuClass                  *string                            `json:"smart_min_gpu_class,omitempty"`
+	SmartMinHostRamGb                 *int                               `json:"smart_min_host_ram_gb,omitempty"`
 	SmartMinTotalTflops               *float32                           `json:"smart_min_total_tflops,omitempty"`
+	SmartMinVramGb                    *int                               `json:"smart_min_vram_gb,omitempty"`
 	SmartProviderFilterMode           *string                            `json:"smart_provider_filter_mode,omitempty"`
 	SmartProviderPreference           *string                            `json:"smart_provider_preference,omitempty"`
 	SmartRegion                       *string                            `json:"smart_region,omitempty"`
@@ -1716,9 +1722,12 @@ type InstanceResponse struct {
 	ServingName                       *string                  `json:"serving_name,omitempty"`
 	SmartAllowCommunity               *bool                    `json:"smart_allow_community,omitempty"`
 	SmartAllowSpot                    *bool                    `json:"smart_allow_spot,omitempty"`
+	SmartMaxGpuCount                  *int                     `json:"smart_max_gpu_count,omitempty"`
 	SmartMaxPricePerHourEur           *float32                 `json:"smart_max_price_per_hour_eur,omitempty"`
 	SmartMinGpuClass                  *string                  `json:"smart_min_gpu_class,omitempty"`
+	SmartMinHostRamGb                 *int                     `json:"smart_min_host_ram_gb,omitempty"`
 	SmartMinTotalTflops               *float32                 `json:"smart_min_total_tflops,omitempty"`
+	SmartMinVramGb                    *int                     `json:"smart_min_vram_gb,omitempty"`
 	SmartProviderFilterMode           *string                  `json:"smart_provider_filter_mode,omitempty"`
 	SmartProviderPreference           *string                  `json:"smart_provider_preference,omitempty"`
 	SmartRegion                       *string                  `json:"smart_region,omitempty"`
@@ -2001,9 +2010,12 @@ type PreviewInstanceRequest struct {
 	SchedulingMode          *string                             `json:"scheduling_mode,omitempty"`
 	SmartAllowCommunity     *bool                               `json:"smart_allow_community,omitempty"`
 	SmartAllowSpot          *bool                               `json:"smart_allow_spot,omitempty"`
+	SmartMaxGpuCount        *int                                `json:"smart_max_gpu_count,omitempty"`
 	SmartMaxPricePerHourEur *float32                            `json:"smart_max_price_per_hour_eur,omitempty"`
 	SmartMinGpuClass        *string                             `json:"smart_min_gpu_class,omitempty"`
+	SmartMinHostRamGb       *int                                `json:"smart_min_host_ram_gb,omitempty"`
 	SmartMinTotalTflops     *float32                            `json:"smart_min_total_tflops,omitempty"`
+	SmartMinVramGb          *int                                `json:"smart_min_vram_gb,omitempty"`
 	SmartProviderFilterMode *string                             `json:"smart_provider_filter_mode,omitempty"`
 	SmartProviderPreference *string                             `json:"smart_provider_preference,omitempty"`
 	SmartRegion             *string                             `json:"smart_region,omitempty"`
@@ -2030,9 +2042,12 @@ type PreviewInstanceResponse struct {
 	SmartAllowSpot                     *bool                          `json:"smart_allow_spot,omitempty"`
 	SmartCurrentGpu                    *CatalogGPUResponse            `json:"smart_current_gpu,omitempty"`
 	SmartCurrentPricePerHourEur        *float32                       `json:"smart_current_price_per_hour_eur,omitempty"`
+	SmartMaxGpuCount                   *int                           `json:"smart_max_gpu_count,omitempty"`
 	SmartMaxPricePerHourEur            *float32                       `json:"smart_max_price_per_hour_eur,omitempty"`
 	SmartMinGpuClass                   *string                        `json:"smart_min_gpu_class,omitempty"`
+	SmartMinHostRamGb                  *int                           `json:"smart_min_host_ram_gb,omitempty"`
 	SmartMinTotalTflops                *float32                       `json:"smart_min_total_tflops,omitempty"`
+	SmartMinVramGb                     *int                           `json:"smart_min_vram_gb,omitempty"`
 	SmartProviderFilterMode            *string                        `json:"smart_provider_filter_mode,omitempty"`
 	SmartProviderPreference            *string                        `json:"smart_provider_preference,omitempty"`
 	SmartRecommendedMaxPricePerHourEur *float32                       `json:"smart_recommended_max_price_per_hour_eur,omitempty"`
@@ -2048,9 +2063,12 @@ type PreviewInstanceUpdateRequest struct {
 	SchedulingMode          *string   `json:"scheduling_mode,omitempty"`
 	SmartAllowCommunity     *bool     `json:"smart_allow_community,omitempty"`
 	SmartAllowSpot          *bool     `json:"smart_allow_spot,omitempty"`
+	SmartMaxGpuCount        *int      `json:"smart_max_gpu_count,omitempty"`
 	SmartMaxPricePerHourEur *float32  `json:"smart_max_price_per_hour_eur,omitempty"`
 	SmartMinGpuClass        *string   `json:"smart_min_gpu_class,omitempty"`
+	SmartMinHostRamGb       *int      `json:"smart_min_host_ram_gb,omitempty"`
 	SmartMinTotalTflops     *float32  `json:"smart_min_total_tflops,omitempty"`
+	SmartMinVramGb          *int      `json:"smart_min_vram_gb,omitempty"`
 	SmartProviderFilterMode *string   `json:"smart_provider_filter_mode,omitempty"`
 	SmartProviderPreference *string   `json:"smart_provider_preference,omitempty"`
 	SmartRegion             *string   `json:"smart_region,omitempty"`
@@ -2227,9 +2245,12 @@ type ReplicaSetResponse struct {
 	ServingName             *string   `json:"serving_name,omitempty"`
 	SmartAllowCommunity     *bool     `json:"smart_allow_community,omitempty"`
 	SmartAllowSpot          *bool     `json:"smart_allow_spot,omitempty"`
+	SmartMaxGpuCount        *int      `json:"smart_max_gpu_count,omitempty"`
 	SmartMaxPricePerHourUsd *float32  `json:"smart_max_price_per_hour_usd,omitempty"`
 	SmartMinGpuClass        *string   `json:"smart_min_gpu_class,omitempty"`
+	SmartMinHostRamGb       *int      `json:"smart_min_host_ram_gb,omitempty"`
 	SmartMinTotalTflops     *float32  `json:"smart_min_total_tflops,omitempty"`
+	SmartMinVramGb          *int      `json:"smart_min_vram_gb,omitempty"`
 	SmartProviderFilterMode *string   `json:"smart_provider_filter_mode,omitempty"`
 	SmartProviderPreference *string   `json:"smart_provider_preference,omitempty"`
 	SmartRegion             *string   `json:"smart_region,omitempty"`
@@ -2984,9 +3005,12 @@ type UpdateInstanceRequest struct {
 	ServingName                       *string                    `json:"serving_name,omitempty"`
 	SmartAllowCommunity               *bool                      `json:"smart_allow_community,omitempty"`
 	SmartAllowSpot                    *bool                      `json:"smart_allow_spot,omitempty"`
+	SmartMaxGpuCount                  *int                       `json:"smart_max_gpu_count,omitempty"`
 	SmartMaxPricePerHourEur           *float32                   `json:"smart_max_price_per_hour_eur,omitempty"`
 	SmartMinGpuClass                  *string                    `json:"smart_min_gpu_class,omitempty"`
+	SmartMinHostRamGb                 *int                       `json:"smart_min_host_ram_gb,omitempty"`
 	SmartMinTotalTflops               *float32                   `json:"smart_min_total_tflops,omitempty"`
+	SmartMinVramGb                    *int                       `json:"smart_min_vram_gb,omitempty"`
 	SmartProviderFilterMode           *string                    `json:"smart_provider_filter_mode,omitempty"`
 	SmartProviderPreference           *string                    `json:"smart_provider_preference,omitempty"`
 	SmartRegion                       *string                    `json:"smart_region,omitempty"`
@@ -3008,9 +3032,12 @@ type UpdateReplicaSetRequest struct {
 	ServingName             *string   `json:"serving_name,omitempty"`
 	SmartAllowCommunity     *bool     `json:"smart_allow_community,omitempty"`
 	SmartAllowSpot          *bool     `json:"smart_allow_spot,omitempty"`
+	SmartMaxGpuCount        *int      `json:"smart_max_gpu_count,omitempty"`
 	SmartMaxPricePerHourUsd *float32  `json:"smart_max_price_per_hour_usd,omitempty"`
 	SmartMinGpuClass        *string   `json:"smart_min_gpu_class,omitempty"`
+	SmartMinHostRamGb       *int      `json:"smart_min_host_ram_gb,omitempty"`
 	SmartMinTotalTflops     *float32  `json:"smart_min_total_tflops,omitempty"`
+	SmartMinVramGb          *int      `json:"smart_min_vram_gb,omitempty"`
 	SmartProviderFilterMode *string   `json:"smart_provider_filter_mode,omitempty"`
 	SmartProviderPreference *string   `json:"smart_provider_preference,omitempty"`
 	SmartRegions            *[]string `json:"smart_regions,omitempty"`
@@ -3275,6 +3302,9 @@ type PostV1BiomolecularJobParams struct {
 
 // PostV1ChatCompletionsParams defines parameters for PostV1ChatCompletions.
 type PostV1ChatCompletionsParams struct {
+	// XFirewall Account firewall slug. Must match firewall in the request body if both are provided.
+	XFirewall *string `json:"X-Firewall,omitempty"`
+
 	// XParanoid Set true to redact user, developer and tool text before every model call. System and assistant messages, including tool-call arguments, stay intact. Privacy filter failures stop inference.
 	XParanoid *bool `json:"x-paranoid,omitempty"`
 
