@@ -16708,6 +16708,15 @@
               ],
               "type": "string"
             }
+          },
+          {
+            "description": "Only return resource metrics, skipping billing",
+            "in": "query",
+            "name": "metrics_only",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {

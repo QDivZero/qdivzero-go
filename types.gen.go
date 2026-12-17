@@ -3507,6 +3507,9 @@ type PostV1InstancesInstanceIDSharedCapacityParams struct {
 type GetInstanceUsageParams struct {
 	// Range Time range (24h, 7d, 30d)
 	Range *GetInstanceUsageParamsRange `form:"range,omitempty" json:"range,omitempty"`
+
+	// MetricsOnly Only return resource metrics, skipping billing
+	MetricsOnly *bool `form:"metrics_only,omitempty" json:"metrics_only,omitempty"`
 }
 
 // GetInstanceUsageParamsRange defines parameters for GetInstanceUsage.
