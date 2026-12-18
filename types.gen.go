@@ -2093,6 +2093,67 @@ type ProtocolContextManagement struct {
 	Type             *string `json:"type,omitempty"`
 }
 
+// PublicAICreditPricingGPU defines model for PublicAICreditPricingGPU.
+type PublicAICreditPricingGPU struct {
+	Availability                       *PublicPricingAvailability `json:"availability,omitempty"`
+	CapacityTier                       *string                    `json:"capacity_tier,omitempty"`
+	City                               *string                    `json:"city,omitempty"`
+	Country                            *string                    `json:"country,omitempty"`
+	DisplayName                        *string                    `json:"display_name,omitempty"`
+	DownloadSizeBytes                  *int                       `json:"download_size_bytes,omitempty"`
+	EstimatedDownloadCostAiCredits     *float32                   `json:"estimated_download_cost_ai_credits,omitempty"`
+	EstimatedOneHourCostAiCredits      *float32                   `json:"estimated_one_hour_cost_ai_credits,omitempty"`
+	EstimatedSpotReserveAiCredits      *float32                   `json:"estimated_spot_reserve_ai_credits,omitempty"`
+	GpuCount                           *int                       `json:"gpu_count,omitempty"`
+	MarketType                         *string                    `json:"market_type,omitempty"`
+	NetworkDownloadPricePerGbAiCredits *float32                   `json:"network_download_price_per_gb_ai_credits,omitempty"`
+	NetworkEstimateAvailable           *bool                      `json:"network_estimate_available,omitempty"`
+	NetworkPricingKnown                *bool                      `json:"network_pricing_known,omitempty"`
+	NetworkUploadPricePerGbAiCredits   *float32                   `json:"network_upload_price_per_gb_ai_credits,omitempty"`
+	PriceAiCreditsPerHour              *float32                   `json:"price_ai_credits_per_hour,omitempty"`
+	ProviderCodename                   *string                    `json:"provider_codename,omitempty"`
+	PublicGpuId                        *string                    `json:"public_gpu_id,omitempty"`
+	Region                             *string                    `json:"region,omitempty"`
+	VramGb                             *float32                   `json:"vram_gb,omitempty"`
+}
+
+// PublicAICreditPricingModel defines model for PublicAICreditPricingModel.
+type PublicAICreditPricingModel struct {
+	AudioPerHour          *float32                  `json:"audio_per_hour,omitempty"`
+	CachedInputPerMillion *float32                  `json:"cached_input_per_million,omitempty"`
+	ExecutionPriced       *bool                     `json:"execution_priced,omitempty"`
+	ImagePriceTiers       *[]ImagePriceTierResponse `json:"image_price_tiers,omitempty"`
+	Included              *bool                     `json:"included,omitempty"`
+	InputPerMillion       *float32                  `json:"input_per_million,omitempty"`
+	Model                 *string                   `json:"model,omitempty"`
+	Name                  *string                   `json:"name,omitempty"`
+	OutputPerMillion      *float32                  `json:"output_per_million,omitempty"`
+	PlanCodes             *[]string                 `json:"plan_codes,omitempty"`
+	Region                *string                   `json:"region,omitempty"`
+	Video480pPerSecond    *float32                  `json:"video_480p_per_second,omitempty"`
+	Video768pPerSecond    *float32                  `json:"video_768p_per_second,omitempty"`
+}
+
+// PublicAICreditPricingResponse defines model for PublicAICreditPricingResponse.
+type PublicAICreditPricingResponse struct {
+	Models    *[]PublicAICreditPricingModel   `json:"models,omitempty"`
+	Services  *[]PublicAICreditPricingService `json:"services,omitempty"`
+	UpdatedAt *string                         `json:"updated_at,omitempty"`
+	Version   *int                            `json:"version,omitempty"`
+}
+
+// PublicAICreditPricingService defines model for PublicAICreditPricingService.
+type PublicAICreditPricingService struct {
+	BillingModel            *string                     `json:"billing_model,omitempty"`
+	Currency                *string                     `json:"currency,omitempty"`
+	Gpus                    *[]PublicAICreditPricingGPU `json:"gpus,omitempty"`
+	Id                      *string                     `json:"id,omitempty"`
+	Name                    *string                     `json:"name,omitempty"`
+	PriceAiCreditsPerGbHour *float32                    `json:"price_ai_credits_per_gb_hour,omitempty"`
+	Status                  *string                     `json:"status,omitempty"`
+	Unit                    *string                     `json:"unit,omitempty"`
+}
+
 // PublicEndpointPriceResponse defines model for PublicEndpointPriceResponse.
 type PublicEndpointPriceResponse struct {
 	AudioPerHourEur          *float32 `json:"audio_per_hour_eur,omitempty"`

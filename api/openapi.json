@@ -3819,6 +3819,180 @@
         "type": "object",
         "x-go-name": "Protocol.ContextManagement"
       },
+      "PublicAICreditPricingGPU": {
+        "properties": {
+          "availability": {
+            "$ref": "#/components/schemas/PublicPricingAvailability"
+          },
+          "capacity_tier": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "download_size_bytes": {
+            "type": "integer"
+          },
+          "estimated_download_cost_ai_credits": {
+            "type": "number"
+          },
+          "estimated_one_hour_cost_ai_credits": {
+            "type": "number"
+          },
+          "estimated_spot_reserve_ai_credits": {
+            "type": "number"
+          },
+          "gpu_count": {
+            "type": "integer"
+          },
+          "market_type": {
+            "type": "string"
+          },
+          "network_download_price_per_gb_ai_credits": {
+            "type": "number"
+          },
+          "network_estimate_available": {
+            "type": "boolean"
+          },
+          "network_pricing_known": {
+            "type": "boolean"
+          },
+          "network_upload_price_per_gb_ai_credits": {
+            "type": "number"
+          },
+          "price_ai_credits_per_hour": {
+            "type": "number"
+          },
+          "provider_codename": {
+            "type": "string"
+          },
+          "public_gpu_id": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "vram_gb": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "x-go-name": "PublicAICreditPricingGPU"
+      },
+      "PublicAICreditPricingModel": {
+        "properties": {
+          "audio_per_hour": {
+            "type": "number"
+          },
+          "cached_input_per_million": {
+            "type": "number"
+          },
+          "execution_priced": {
+            "type": "boolean"
+          },
+          "image_price_tiers": {
+            "items": {
+              "$ref": "#/components/schemas/ImagePriceTierResponse"
+            },
+            "type": "array"
+          },
+          "included": {
+            "type": "boolean"
+          },
+          "input_per_million": {
+            "type": "number"
+          },
+          "model": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "output_per_million": {
+            "type": "number"
+          },
+          "plan_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "region": {
+            "type": "string"
+          },
+          "video_480p_per_second": {
+            "type": "number"
+          },
+          "video_768p_per_second": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "x-go-name": "PublicAICreditPricingModel"
+      },
+      "PublicAICreditPricingResponse": {
+        "properties": {
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/PublicAICreditPricingModel"
+            },
+            "type": "array"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/PublicAICreditPricingService"
+            },
+            "type": "array"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "x-go-name": "PublicAICreditPricingResponse"
+      },
+      "PublicAICreditPricingService": {
+        "properties": {
+          "billing_model": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "gpus": {
+            "items": {
+              "$ref": "#/components/schemas/PublicAICreditPricingGPU"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "price_ai_credits_per_gb_hour": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-go-name": "PublicAICreditPricingService"
+      },
       "PublicEndpointPriceResponse": {
         "properties": {
           "audio_per_hour_eur": {
@@ -17628,6 +17802,38 @@
         "summary": "Get vLLM Prometheus metrics",
         "tags": [
           "System"
+        ]
+      }
+    },
+    "/v1/public/ai_credits": {
+      "get": {
+        "description": "Returns public GPU, service, and model pricing in AI Credits. Model tariffs match Unlimited Basic and Pro. No authentication required.",
+        "operationId": "getV1PublicAICreditPricing",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicAICreditPricingResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          }
+        },
+        "summary": "Public AI Credits pricing catalog",
+        "tags": [
+          "Pricing"
         ]
       }
     },

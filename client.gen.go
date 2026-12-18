@@ -1726,6 +1726,13 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/prometheus/vllm/metrics (the `GetPrometheusVLLMMetrics` operationId).
 	GetPrometheusVLLMMetrics(ctx context.Context, params *GetPrometheusVLLMMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetV1PublicAICreditPricing Public AI Credits pricing catalog
+	//
+	// Returns public GPU, service, and model pricing in AI Credits. Model tariffs match Unlimited Basic and Pro. No authentication required.
+	//
+	// Corresponds with GET /v1/public/ai_credits (the `GetV1PublicAICreditPricing` operationId).
+	GetV1PublicAICreditPricing(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetV1PublicEndpoints List public serving endpoints
 	//
 	// Returns public model-serving endpoints, their prices and regions. Region is null if unspecified. No authentication required.
@@ -6009,6 +6016,23 @@ func (c *Client) GetPrometheusTargets(ctx context.Context, reqEditors ...Request
 // Corresponds with GET /v1/prometheus/vllm/metrics (the `GetPrometheusVLLMMetrics` operationId).
 func (c *Client) GetPrometheusVLLMMetrics(ctx context.Context, params *GetPrometheusVLLMMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetPrometheusVLLMMetricsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetV1PublicAICreditPricing Public AI Credits pricing catalog
+//
+// Returns public GPU, service, and model pricing in AI Credits. Model tariffs match Unlimited Basic and Pro. No authentication required.
+//
+// Corresponds with GET /v1/public/ai_credits (the `GetV1PublicAICreditPricing` operationId).
+func (c *Client) GetV1PublicAICreditPricing(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetV1PublicAICreditPricingRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -13480,6 +13504,33 @@ func NewGetPrometheusVLLMMetricsRequest(server string, params *GetPrometheusVLLM
 	return req, nil
 }
 
+// NewGetV1PublicAICreditPricingRequest constructs an http.Request for the GetV1PublicAICreditPricing method
+func NewGetV1PublicAICreditPricingRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/public/ai_credits")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetV1PublicEndpointsRequest constructs an http.Request for the GetV1PublicEndpoints method
 func NewGetV1PublicEndpointsRequest(server string) (*http.Request, error) {
 	var err error
@@ -18048,6 +18099,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v1/prometheus/vllm/metrics (the `GetPrometheusVLLMMetrics` operationId).
 	GetPrometheusVLLMMetricsWithResponse(ctx context.Context, params *GetPrometheusVLLMMetricsParams, reqEditors ...RequestEditorFn) (*GetPrometheusVLLMMetricsResponse, error)
+
+	// GetV1PublicAICreditPricingWithResponse Public AI Credits pricing catalog
+	//
+	// Returns public GPU, service, and model pricing in AI Credits. Model tariffs match Unlimited Basic and Pro. No authentication required.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/public/ai_credits (the `GetV1PublicAICreditPricing` operationId).
+	GetV1PublicAICreditPricingWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetV1PublicAICreditPricingResponse, error)
 
 	// GetV1PublicEndpointsWithResponse List public serving endpoints
 	//
@@ -27975,6 +28035,54 @@ func (r GetPrometheusVLLMMetricsResponse) ContentType() string {
 	return ""
 }
 
+type GetV1PublicAICreditPricingResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PublicAICreditPricingResponse
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetV1PublicAICreditPricingResponse) GetJSON200() *PublicAICreditPricingResponse {
+	return r.JSON200
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r GetV1PublicAICreditPricingResponse) GetJSON502() *ErrorResponse {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r GetV1PublicAICreditPricingResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetV1PublicAICreditPricingResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetV1PublicAICreditPricingResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetV1PublicAICreditPricingResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetV1PublicEndpointsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -34838,6 +34946,21 @@ func (c *ClientWithResponses) GetPrometheusVLLMMetricsWithResponse(ctx context.C
 		return nil, err
 	}
 	return ParseGetPrometheusVLLMMetricsResponse(rsp)
+}
+
+// GetV1PublicAICreditPricingWithResponse Public AI Credits pricing catalog
+//
+// Returns public GPU, service, and model pricing in AI Credits. Model tariffs match Unlimited Basic and Pro. No authentication required.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/public/ai_credits (the `GetV1PublicAICreditPricing` operationId).
+func (c *ClientWithResponses) GetV1PublicAICreditPricingWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetV1PublicAICreditPricingResponse, error) {
+	rsp, err := c.GetV1PublicAICreditPricing(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetV1PublicAICreditPricingResponse(rsp)
 }
 
 // GetV1PublicEndpointsWithResponse List public serving endpoints
@@ -43162,6 +43285,39 @@ func ParseGetPrometheusVLLMMetricsResponse(rsp *http.Response) (*GetPrometheusVL
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
 		var dest string
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetV1PublicAICreditPricingResponse parses an HTTP response from a GetV1PublicAICreditPricingWithResponse call
+func ParseGetV1PublicAICreditPricingResponse(rsp *http.Response) (*GetV1PublicAICreditPricingResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetV1PublicAICreditPricingResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PublicAICreditPricingResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
