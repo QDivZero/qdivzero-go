@@ -2859,25 +2859,29 @@ type SmartBalancerRouteDestinationResponse struct {
 
 // SmartBalancerRouteRequest defines model for SmartBalancerRouteRequest.
 type SmartBalancerRouteRequest struct {
-	Destination *SmartBalancerRouteDestinationRequest `json:"destination,omitempty"`
-	Enabled     *bool                                 `json:"enabled,omitempty"`
-	Intent      *string                               `json:"intent,omitempty"`
-	IsDefault   *bool                                 `json:"is_default,omitempty"`
-	Name        *string                               `json:"name,omitempty"`
-	Priority    *int                                  `json:"priority,omitempty"`
+	// ApiKeyPercent Percentage of API keys assigned before priority routing. Enabled routes can reserve up to 100% in total. Unavailable for intent classification.
+	ApiKeyPercent *int                                  `json:"api_key_percent,omitempty"`
+	Destination   *SmartBalancerRouteDestinationRequest `json:"destination,omitempty"`
+	Enabled       *bool                                 `json:"enabled,omitempty"`
+	Intent        *string                               `json:"intent,omitempty"`
+	IsDefault     *bool                                 `json:"is_default,omitempty"`
+	Name          *string                               `json:"name,omitempty"`
+	Priority      *int                                  `json:"priority,omitempty"`
 }
 
 // SmartBalancerRouteResponse defines model for SmartBalancerRouteResponse.
 type SmartBalancerRouteResponse struct {
-	CreatedAt   *string                                `json:"created_at,omitempty"`
-	Destination *SmartBalancerRouteDestinationResponse `json:"destination,omitempty"`
-	Enabled     *bool                                  `json:"enabled,omitempty"`
-	Id          *string                                `json:"id,omitempty"`
-	Intent      *string                                `json:"intent,omitempty"`
-	IsDefault   *bool                                  `json:"is_default,omitempty"`
-	Name        *string                                `json:"name,omitempty"`
-	Priority    *int                                   `json:"priority,omitempty"`
-	UpdatedAt   *string                                `json:"updated_at,omitempty"`
+	// ApiKeyPercent Percentage of API keys assigned before priority routing. Enabled routes can reserve up to 100% in total. Unavailable for intent classification.
+	ApiKeyPercent *int                                   `json:"api_key_percent,omitempty"`
+	CreatedAt     *string                                `json:"created_at,omitempty"`
+	Destination   *SmartBalancerRouteDestinationResponse `json:"destination,omitempty"`
+	Enabled       *bool                                  `json:"enabled,omitempty"`
+	Id            *string                                `json:"id,omitempty"`
+	Intent        *string                                `json:"intent,omitempty"`
+	IsDefault     *bool                                  `json:"is_default,omitempty"`
+	Name          *string                                `json:"name,omitempty"`
+	Priority      *int                                   `json:"priority,omitempty"`
+	UpdatedAt     *string                                `json:"updated_at,omitempty"`
 }
 
 // SmartBalancerRouterModelRequest defines model for SmartBalancerRouterModelRequest.

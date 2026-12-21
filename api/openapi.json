@@ -5928,6 +5928,12 @@
       },
       "SmartBalancerRouteRequest": {
         "properties": {
+          "api_key_percent": {
+            "description": "Percentage of API keys assigned before priority routing. Enabled routes can reserve up to 100% in total. Unavailable for intent classification.",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
           "destination": {
             "$ref": "#/components/schemas/SmartBalancerRouteDestinationRequest"
           },
@@ -5952,6 +5958,12 @@
       },
       "SmartBalancerRouteResponse": {
         "properties": {
+          "api_key_percent": {
+            "description": "Percentage of API keys assigned before priority routing. Enabled routes can reserve up to 100% in total. Unavailable for intent classification.",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
           "created_at": {
             "type": "string"
           },
