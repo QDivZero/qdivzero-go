@@ -931,17 +931,20 @@ type ChatMessageEnvelope struct {
 
 // ChatRequestEnvelope defines model for ChatRequestEnvelope.
 type ChatRequestEnvelope struct {
-	Firewall    *string                   `json:"firewall,omitempty"`
-	MaxTokens   *int                      `json:"max_tokens,omitempty"`
-	Messages    *[]ChatMessageEnvelope    `json:"messages,omitempty"`
-	Modalities  *[]string                 `json:"modalities,omitempty"`
-	Model       *string                   `json:"model,omitempty"`
-	Speaker     *string                   `json:"speaker,omitempty"`
-	Stream      *bool                     `json:"stream,omitempty"`
-	Temperature *float32                  `json:"temperature,omitempty"`
-	ToolChoice  *map[string]interface{}   `json:"tool_choice,omitempty"`
-	Tools       *[]map[string]interface{} `json:"tools,omitempty"`
-	TopP        *float32                  `json:"top_p,omitempty"`
+	Firewall *string `json:"firewall,omitempty"`
+
+	// MaxCompletionTokens Upper limit on output tokens. Must match max_tokens when both are supplied.
+	MaxCompletionTokens *int                      `json:"max_completion_tokens,omitempty"`
+	MaxTokens           *int                      `json:"max_tokens,omitempty"`
+	Messages            *[]ChatMessageEnvelope    `json:"messages,omitempty"`
+	Modalities          *[]string                 `json:"modalities,omitempty"`
+	Model               *string                   `json:"model,omitempty"`
+	Speaker             *string                   `json:"speaker,omitempty"`
+	Stream              *bool                     `json:"stream,omitempty"`
+	Temperature         *float32                  `json:"temperature,omitempty"`
+	ToolChoice          *map[string]interface{}   `json:"tool_choice,omitempty"`
+	Tools               *[]map[string]interface{} `json:"tools,omitempty"`
+	TopP                *float32                  `json:"top_p,omitempty"`
 }
 
 // ChatToolCallEnvelope defines model for ChatToolCallEnvelope.

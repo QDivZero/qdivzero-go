@@ -821,6 +821,11 @@
           "firewall": {
             "type": "string"
           },
+          "max_completion_tokens": {
+            "description": "Upper limit on output tokens. Must match max_tokens when both are supplied.",
+            "minimum": 1,
+            "type": "integer"
+          },
           "max_tokens": {
             "type": "integer"
           },
