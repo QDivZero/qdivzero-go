@@ -6086,6 +6086,12 @@
           "phase": {
             "type": "string"
           },
+          "previous_failure_at": {
+            "type": "string"
+          },
+          "previous_failure_reason": {
+            "type": "string"
+          },
           "source": {
             "type": "string"
           },

@@ -2923,9 +2923,11 @@ type SmartBalancerViewResponse struct {
 
 // StartupProgress defines model for StartupProgress.
 type StartupProgress struct {
-	Phase     *string `json:"phase,omitempty"`
-	Source    *string `json:"source,omitempty"`
-	UpdatedAt *string `json:"updated_at,omitempty"`
+	Phase                 *string `json:"phase,omitempty"`
+	PreviousFailureAt     *string `json:"previous_failure_at,omitempty"`
+	PreviousFailureReason *string `json:"previous_failure_reason,omitempty"`
+	Source                *string `json:"source,omitempty"`
+	UpdatedAt             *string `json:"updated_at,omitempty"`
 }
 
 // TargetGroupMemberRequest defines model for TargetGroupMemberRequest.
