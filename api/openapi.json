@@ -844,6 +844,9 @@
           "model": {
             "type": "string"
           },
+          "parallel_tool_calls": {
+            "type": "boolean"
+          },
           "speaker": {
             "type": "string"
           },
@@ -861,6 +864,9 @@
               "type": "object"
             },
             "type": "array"
+          },
+          "top_k": {
+            "type": "integer"
           },
           "top_p": {
             "type": "number"
@@ -4582,6 +4588,9 @@
       },
       "ResourceMetricSnapshot": {
         "properties": {
+          "active_generation_tokens_per_second": {
+            "type": "number"
+          },
           "e2e_request_latency_p95_seconds": {
             "type": "number"
           },
@@ -4592,6 +4601,9 @@
             "type": "number"
           },
           "inter_token_latency_p95_seconds": {
+            "type": "number"
+          },
+          "kv_active_percent": {
             "type": "number"
           },
           "kv_cache_usage_percent": {
@@ -4683,6 +4695,9 @@
           },
           "model": {
             "type": "string"
+          },
+          "parallel_tool_calls": {
+            "type": "boolean"
           },
           "previous_response_id": {
             "type": "string"

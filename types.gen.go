@@ -939,11 +939,13 @@ type ChatRequestEnvelope struct {
 	Messages            *[]ChatMessageEnvelope    `json:"messages,omitempty"`
 	Modalities          *[]string                 `json:"modalities,omitempty"`
 	Model               *string                   `json:"model,omitempty"`
+	ParallelToolCalls   *bool                     `json:"parallel_tool_calls,omitempty"`
 	Speaker             *string                   `json:"speaker,omitempty"`
 	Stream              *bool                     `json:"stream,omitempty"`
 	Temperature         *float32                  `json:"temperature,omitempty"`
 	ToolChoice          *map[string]interface{}   `json:"tool_choice,omitempty"`
 	Tools               *[]map[string]interface{} `json:"tools,omitempty"`
+	TopK                *int                      `json:"top_k,omitempty"`
 	TopP                *float32                  `json:"top_p,omitempty"`
 }
 
@@ -2360,20 +2362,22 @@ type ResetPasswordResponse struct {
 
 // ResourceMetricSnapshot defines model for ResourceMetricSnapshot.
 type ResourceMetricSnapshot struct {
-	E2eRequestLatencyP95Seconds *float32 `json:"e2e_request_latency_p95_seconds,omitempty"`
-	GenerationTokensPerSecond   *float32 `json:"generation_tokens_per_second,omitempty"`
-	GenerationTokensTotal       *float32 `json:"generation_tokens_total,omitempty"`
-	InterTokenLatencyP95Seconds *float32 `json:"inter_token_latency_p95_seconds,omitempty"`
-	KvCacheUsagePercent         *float32 `json:"kv_cache_usage_percent,omitempty"`
-	PrefixCacheHitPercent       *float32 `json:"prefix_cache_hit_percent,omitempty"`
-	PromptTokensPerSecond       *float32 `json:"prompt_tokens_per_second,omitempty"`
-	PromptTokensTotal           *float32 `json:"prompt_tokens_total,omitempty"`
-	RequestsRunning             *float32 `json:"requests_running,omitempty"`
-	RequestsWaiting             *float32 `json:"requests_waiting,omitempty"`
-	RuntimeCpuSecondsPerSecond  *float32 `json:"runtime_cpu_seconds_per_second,omitempty"`
-	RuntimeMemoryBytes          *float32 `json:"runtime_memory_bytes,omitempty"`
-	SampledAt                   *string  `json:"sampled_at,omitempty"`
-	TimeToFirstTokenP95Seconds  *float32 `json:"time_to_first_token_p95_seconds,omitempty"`
+	ActiveGenerationTokensPerSecond *float32 `json:"active_generation_tokens_per_second,omitempty"`
+	E2eRequestLatencyP95Seconds     *float32 `json:"e2e_request_latency_p95_seconds,omitempty"`
+	GenerationTokensPerSecond       *float32 `json:"generation_tokens_per_second,omitempty"`
+	GenerationTokensTotal           *float32 `json:"generation_tokens_total,omitempty"`
+	InterTokenLatencyP95Seconds     *float32 `json:"inter_token_latency_p95_seconds,omitempty"`
+	KvActivePercent                 *float32 `json:"kv_active_percent,omitempty"`
+	KvCacheUsagePercent             *float32 `json:"kv_cache_usage_percent,omitempty"`
+	PrefixCacheHitPercent           *float32 `json:"prefix_cache_hit_percent,omitempty"`
+	PromptTokensPerSecond           *float32 `json:"prompt_tokens_per_second,omitempty"`
+	PromptTokensTotal               *float32 `json:"prompt_tokens_total,omitempty"`
+	RequestsRunning                 *float32 `json:"requests_running,omitempty"`
+	RequestsWaiting                 *float32 `json:"requests_waiting,omitempty"`
+	RuntimeCpuSecondsPerSecond      *float32 `json:"runtime_cpu_seconds_per_second,omitempty"`
+	RuntimeMemoryBytes              *float32 `json:"runtime_memory_bytes,omitempty"`
+	SampledAt                       *string  `json:"sampled_at,omitempty"`
+	TimeToFirstTokenP95Seconds      *float32 `json:"time_to_first_token_p95_seconds,omitempty"`
 }
 
 // ResourceMetricsResponse defines model for ResourceMetricsResponse.
@@ -2393,6 +2397,7 @@ type ResponsesRequestEnvelope struct {
 	MaxOutputTokens    *int                         `json:"max_output_tokens,omitempty"`
 	Metadata           *map[string]string           `json:"metadata,omitempty"`
 	Model              *string                      `json:"model,omitempty"`
+	ParallelToolCalls  *bool                        `json:"parallel_tool_calls,omitempty"`
 	PreviousResponseId *string                      `json:"previous_response_id,omitempty"`
 	Reasoning          *struct {
 		Effort *string `json:"effort,omitempty"`
