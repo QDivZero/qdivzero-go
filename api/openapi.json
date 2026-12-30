@@ -4913,6 +4913,10 @@
             "description": "Current observation attempt for ordinary phase notifications.",
             "type": "string"
           },
+          "downloaded_bytes": {
+            "description": "Disk growth for the current model download, if observable.",
+            "type": "integer"
+          },
           "launch_id": {
             "description": "Retained launch identity, sent only once per boot to resolve attempt_id.",
             "type": "string"
@@ -4923,6 +4927,18 @@
         },
         "type": "object",
         "x-go-name": "RuntimeProgressRequest"
+      },
+      "RuntimeProgressResolution": {
+        "properties": {
+          "attempt_id": {
+            "type": "string"
+          },
+          "supports_download_progress": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "x-go-name": "RuntimeProgressResolution"
       },
       "ScaleReplicaSetRequest": {
         "properties": {
@@ -6098,6 +6114,9 @@
       },
       "StartupProgress": {
         "properties": {
+          "download_percent": {
+            "type": "integer"
+          },
           "phase": {
             "type": "string"
           },
@@ -7177,7 +7196,7 @@
     },
     "/runtime/notify/progress": {
       "post": {
-        "description": "Authenticated runtime-only endpoint. Send attempt_id and phase to advance startup (204). Once per launcher boot, send launch_id and phase=preparing_runtime to resolve the current attempt, including resumed containers (200). Unknown or stale attempts cannot advance progress. Readiness is verified independently.",
+        "description": "Authenticated runtime-only endpoint. Send attempt_id and phase to advance startup (204), with optional downloaded_bytes during downloading_model. Once per launcher boot, send launch_id and phase=preparing_runtime to resolve the current attempt, including resumed containers (200). Unknown or stale attempts cannot advance progress. Readiness is verified independently.",
         "operationId": "postRuntimeNotifyProgress",
         "requestBody": {
           "content": {
@@ -7194,14 +7213,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "type": "object"
+                  "$ref": "#/components/schemas/RuntimeProgressResolution"
                 }
               }
             },
-            "description": "Current attempt_id, or empty for an inactive/replaced launch"
+            "description": "Current attempt and capabilities. The attempt ID is empty for an inactive or replaced launch."
           },
           "204": {
             "description": "Phase accepted or stale notification ignored"

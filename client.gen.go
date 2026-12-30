@@ -144,7 +144,7 @@ type ClientInterface interface {
 
 	// PostRuntimeNotifyProgressWithBody Report runtime startup progress
 	//
-	// Authenticated runtime-only endpoint. Send attempt_id and phase to advance startup (204). Once per launcher boot, send launch_id and phase=preparing_runtime to resolve the current attempt, including resumed containers (200). Unknown or stale attempts cannot advance progress. Readiness is verified independently.
+	// Authenticated runtime-only endpoint. Send attempt_id and phase to advance startup (204), with optional downloaded_bytes during downloading_model. Once per launcher boot, send launch_id and phase=preparing_runtime to resolve the current attempt, including resumed containers (200). Unknown or stale attempts cannot advance progress. Readiness is verified independently.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -153,7 +153,7 @@ type ClientInterface interface {
 
 	// PostRuntimeNotifyProgress Report runtime startup progress
 	//
-	// Authenticated runtime-only endpoint. Send attempt_id and phase to advance startup (204). Once per launcher boot, send launch_id and phase=preparing_runtime to resolve the current attempt, including resumed containers (200). Unknown or stale attempts cannot advance progress. Readiness is verified independently.
+	// Authenticated runtime-only endpoint. Send attempt_id and phase to advance startup (204), with optional downloaded_bytes during downloading_model. Once per launcher boot, send launch_id and phase=preparing_runtime to resolve the current attempt, including resumed containers (200). Unknown or stale attempts cannot advance progress. Readiness is verified independently.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2454,7 +2454,7 @@ func (c *Client) PostRuntimeNotifyCrash(ctx context.Context, body PostRuntimeNot
 
 // PostRuntimeNotifyProgressWithBody Report runtime startup progress
 //
-// Authenticated runtime-only endpoint. Send attempt_id and phase to advance startup (204). Once per launcher boot, send launch_id and phase=preparing_runtime to resolve the current attempt, including resumed containers (200). Unknown or stale attempts cannot advance progress. Readiness is verified independently.
+// Authenticated runtime-only endpoint. Send attempt_id and phase to advance startup (204), with optional downloaded_bytes during downloading_model. Once per launcher boot, send launch_id and phase=preparing_runtime to resolve the current attempt, including resumed containers (200). Unknown or stale attempts cannot advance progress. Readiness is verified independently.
 //
 // Takes any type of body and a specified content type.
 //
@@ -2473,7 +2473,7 @@ func (c *Client) PostRuntimeNotifyProgressWithBody(ctx context.Context, contentT
 
 // PostRuntimeNotifyProgress Report runtime startup progress
 //
-// Authenticated runtime-only endpoint. Send attempt_id and phase to advance startup (204). Once per launcher boot, send launch_id and phase=preparing_runtime to resolve the current attempt, including resumed containers (200). Unknown or stale attempts cannot advance progress. Readiness is verified independently.
+// Authenticated runtime-only endpoint. Send attempt_id and phase to advance startup (204), with optional downloaded_bytes during downloading_model. Once per launcher boot, send launch_id and phase=preparing_runtime to resolve the current attempt, including resumed containers (200). Unknown or stale attempts cannot advance progress. Readiness is verified independently.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -16362,7 +16362,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostRuntimeNotifyProgressWithBodyWithResponse Report runtime startup progress
 	//
-	// Authenticated runtime-only endpoint. Send attempt_id and phase to advance startup (204). Once per launcher boot, send launch_id and phase=preparing_runtime to resolve the current attempt, including resumed containers (200). Unknown or stale attempts cannot advance progress. Readiness is verified independently.
+	// Authenticated runtime-only endpoint. Send attempt_id and phase to advance startup (204), with optional downloaded_bytes during downloading_model. Once per launcher boot, send launch_id and phase=preparing_runtime to resolve the current attempt, including resumed containers (200). Unknown or stale attempts cannot advance progress. Readiness is verified independently.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -16371,7 +16371,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostRuntimeNotifyProgressWithResponse Report runtime startup progress
 	//
-	// Authenticated runtime-only endpoint. Send attempt_id and phase to advance startup (204). Once per launcher boot, send launch_id and phase=preparing_runtime to resolve the current attempt, including resumed containers (200). Unknown or stale attempts cannot advance progress. Readiness is verified independently.
+	// Authenticated runtime-only endpoint. Send attempt_id and phase to advance startup (204), with optional downloaded_bytes during downloading_model. Once per launcher boot, send launch_id and phase=preparing_runtime to resolve the current attempt, including resumed containers (200). Unknown or stale attempts cannot advance progress. Readiness is verified independently.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -19037,7 +19037,7 @@ type PostRuntimeNotifyProgressResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *map[string]string
+	JSON200 *RuntimeProgressResolution
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -19045,7 +19045,7 @@ type PostRuntimeNotifyProgressResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r PostRuntimeNotifyProgressResponse) GetJSON200() *map[string]string {
+func (r PostRuntimeNotifyProgressResponse) GetJSON200() *RuntimeProgressResolution {
 	return r.JSON200
 }
 
@@ -32016,7 +32016,7 @@ func (c *ClientWithResponses) PostRuntimeNotifyCrashWithResponse(ctx context.Con
 
 // PostRuntimeNotifyProgressWithBodyWithResponse Report runtime startup progress
 //
-// Authenticated runtime-only endpoint. Send attempt_id and phase to advance startup (204). Once per launcher boot, send launch_id and phase=preparing_runtime to resolve the current attempt, including resumed containers (200). Unknown or stale attempts cannot advance progress. Readiness is verified independently.
+// Authenticated runtime-only endpoint. Send attempt_id and phase to advance startup (204), with optional downloaded_bytes during downloading_model. Once per launcher boot, send launch_id and phase=preparing_runtime to resolve the current attempt, including resumed containers (200). Unknown or stale attempts cannot advance progress. Readiness is verified independently.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -32031,7 +32031,7 @@ func (c *ClientWithResponses) PostRuntimeNotifyProgressWithBodyWithResponse(ctx 
 
 // PostRuntimeNotifyProgressWithResponse Report runtime startup progress
 //
-// Authenticated runtime-only endpoint. Send attempt_id and phase to advance startup (204). Once per launcher boot, send launch_id and phase=preparing_runtime to resolve the current attempt, including resumed containers (200). Unknown or stale attempts cannot advance progress. Readiness is verified independently.
+// Authenticated runtime-only endpoint. Send attempt_id and phase to advance startup (204), with optional downloaded_bytes during downloading_model. Once per launcher boot, send launch_id and phase=preparing_runtime to resolve the current attempt, including resumed containers (200). Unknown or stale attempts cannot advance progress. Readiness is verified independently.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -36372,7 +36372,7 @@ func ParsePostRuntimeNotifyProgressResponse(rsp *http.Response) (*PostRuntimeNot
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest map[string]string
+		var dest RuntimeProgressResolution
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

@@ -2476,9 +2476,18 @@ type RuntimeProgressRequest struct {
 	// AttemptId Current observation attempt for ordinary phase notifications.
 	AttemptId *string `json:"attempt_id,omitempty"`
 
+	// DownloadedBytes Disk growth for the current model download, if observable.
+	DownloadedBytes *int `json:"downloaded_bytes,omitempty"`
+
 	// LaunchId Retained launch identity, sent only once per boot to resolve attempt_id.
 	LaunchId *string `json:"launch_id,omitempty"`
 	Phase    *string `json:"phase,omitempty"`
+}
+
+// RuntimeProgressResolution defines model for RuntimeProgressResolution.
+type RuntimeProgressResolution struct {
+	AttemptId                *string `json:"attempt_id,omitempty"`
+	SupportsDownloadProgress *bool   `json:"supports_download_progress,omitempty"`
 }
 
 // ScaleReplicaSetRequest defines model for ScaleReplicaSetRequest.
@@ -2928,6 +2937,7 @@ type SmartBalancerViewResponse struct {
 
 // StartupProgress defines model for StartupProgress.
 type StartupProgress struct {
+	DownloadPercent       *int    `json:"download_percent,omitempty"`
 	Phase                 *string `json:"phase,omitempty"`
 	PreviousFailureAt     *string `json:"previous_failure_at,omitempty"`
 	PreviousFailureReason *string `json:"previous_failure_reason,omitempty"`
